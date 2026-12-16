@@ -1,4 +1,5 @@
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
+import { io } from "next/cache";
 import { mockSeedOrders } from "@/data/mock-orders";
 import { products as seedProducts } from "@/data/site";
 
@@ -166,6 +167,7 @@ async function initialize(sql: NeonSql): Promise<void> {
 
 export async function ensureNeonReady(): Promise<NeonSql> {
   const sql = getSql();
+  await io();
 
   if (!neonGlobal.__vietureNeonReady) {
     neonGlobal.__vietureNeonReady = initialize(sql).catch((error) => {
