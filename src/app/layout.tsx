@@ -1,0 +1,81 @@
+import type { Metadata, Viewport } from "next";
+import { Manrope, Playfair_Display } from "next/font/google";
+import localFont from "next/font/local";
+import "./globals.css";
+import { siteConfig } from "@/data/site";
+
+const playfair = Playfair_Display({
+  variable: "--font-playfair",
+  subsets: ["latin", "vietnamese"],
+  weight: ["400", "500", "600", "700", "800"],
+  style: ["normal", "italic"],
+  display: "swap",
+});
+
+const thuPhap = localFont({
+  src: "./fonts/UTMThuPhapThienAn.ttf",
+  variable: "--font-thu-phap",
+  weight: "400",
+  style: "normal",
+  display: "swap",
+});
+
+const manrope = Manrope({
+  variable: "--font-manrope",
+  subsets: ["latin", "vietnamese"],
+  weight: ["300", "400", "500", "600", "700"],
+  display: "swap",
+});
+
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://tet2027.vieture.vn";
+
+export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  title: siteConfig.title,
+  description: siteConfig.description,
+  applicationName: siteConfig.brand,
+  authors: [{ name: siteConfig.brand }],
+  creator: siteConfig.brand,
+  keywords: [...siteConfig.keywords],
+  alternates: { canonical: "/" },
+  robots: { index: true, follow: true },
+  openGraph: {
+    type: "website",
+    locale: "vi_VN",
+    url: "/",
+    siteName: siteConfig.brand,
+    title: siteConfig.title,
+    description: siteConfig.description,
+    images: [
+      {
+        url: "/images/og-cover.jpg",
+        width: 1200,
+        height: 630,
+        alt: "VieTure — Quà Tết 2027: Trao gửi yêu thương",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.title,
+    description: siteConfig.description,
+    images: ["/images/og-cover.jpg"],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#2e070b",
+  colorScheme: "light",
+};
+
+export default function RootLayout({ children }: LayoutProps<"/">) {
+  return (
+    <html
+      lang="vi"
+      className={`${thuPhap.variable} ${playfair.variable} ${manrope.variable}`}
+    >
+      <body className="bg-ivory font-sans text-ink antialiased">{children}</body>
+    </html>
+  );
+}

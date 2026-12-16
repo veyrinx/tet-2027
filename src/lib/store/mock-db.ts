@@ -1,0 +1,95 @@
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import { mockSeedOrders } from "@/data/mock-orders";
+import { products as seedProducts } from "@/data/site";
+import type { Product, StoredOrder } from "@/lib/store/types";
+
+const DATA_DIR = path.join(process.cwd(), "data");
+const DB_FILE = path.join(DATA_DIR, "mock-db.json");
+
+type MockDatabase = {
+  products: Product[];
+  orders: StoredOrder[];
+};
+
+type MockGlobal = typeof globalThis & {
+  __vietureMockQueue?: Promise<unknown>;
+};
+
+const mockGlobal = globalThis as MockGlobal;
+
+function createSeedDatabase(): MockDatabase {
+  return {
+    products: seedProducts.map((product) => ({ ...product })),
+    orders: mockSeedOrders.map((order) => ({
+      ...order,
+      customer: { ...order.customer },
+      product: { ...order.product },
+    })),
+  };
+}
+
+function isNotFoundError(error: unknown): boolean {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as NodeJS.ErrnoException).code === "ENOENT"
+  );
+}
+
+function parseDatabase(raw: string): MockDatabase {
+  const parsed: unknown = JSON.parse(raw);
+  if (
+    typeof parsed !== "object" ||
+    parsed === null ||
+    !Array.isArray((parsed as MockDatabase).products) ||
+    !Array.isArray((parsed as MockDatabase).orders)
+  ) {
+    throw new Error("Tệp dữ liệu ảo không đúng định dạng.");
+  }
+  return parsed as MockDatabase;
+}
+
+async function writeDatabase(db: MockDatabase): Promise<void> {
+  await fs.mkdir(DATA_DIR, { recursive: true });
+  const tempFile = `${DB_FILE}.${process.pid}.tmp`;
+  await fs.writeFile(tempFile, JSON.stringify(db, null, 2), "utf8");
+  await fs.rename(tempFile, DB_FILE);
+}
+
+async function readDatabaseFile(): Promise<MockDatabase> {
+  try {
+    const raw = await fs.readFile(DB_FILE, "utf8");
+    return parseDatabase(raw);
+  } catch (error) {
+    if (isNotFoundError(error)) {
+      const seeded = createSeedDatabase();
+      await writeDatabase(seeded);
+      return seeded;
+    }
+    throw error;
+  }
+}
+
+function enqueue<T>(task: () => Promise<T>): Promise<T> {
+  const previous = mockGlobal.__vietureMockQueue ?? Promise.resolve();
+  const next = previous.then(task, task);
+  mockGlobal.__vietureMockQueue = next.catch(() => undefined);
+  return next;
+}
+
+export function readMockData(): Promise<MockDatabase> {
+  return enqueue(() => readDatabaseFile());
+}
+
+export function mutateMockData<T>(
+  mutate: (db: MockDatabase) => T | Promise<T>,
+): Promise<T> {
+  return enqueue(async () => {
+    const db = await readDatabaseFile();
+    const result = await mutate(db);
+    await writeDatabase(db);
+    return result;
+  });
+}
