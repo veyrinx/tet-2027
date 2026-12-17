@@ -15,6 +15,7 @@ import { createProductAction, updateProductAction } from "@/app/admin/actions";
 import { initialProductFormState } from "@/lib/admin-action-state";
 import { slugify } from "@/lib/slug";
 import type { Product } from "@/lib/store/types";
+import { adminHref } from "@/lib/admin-path";
 
 const inputBase =
   "w-full rounded-xl border bg-white/80 px-3.5 py-2.5 text-[15px] text-ink transition-colors placeholder:text-ink/35 focus:border-gold focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold/25";
@@ -487,7 +488,7 @@ export function ProductForm({ mode, product }: ProductFormProps) {
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-end">
         <Link
-          href="/admin/san-pham"
+          href={adminHref("/san-pham")}
           className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-burgundy/20 px-6 text-[12px] font-semibold uppercase tracking-[0.16em] text-burgundy transition-colors hover:border-burgundy hover:bg-burgundy/5"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />

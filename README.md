@@ -75,6 +75,7 @@ Sao chép `.env.example` thành `.env.local` rồi điền giá trị thật (`.
 | --- | --- | --- |
 | `NEXT_PUBLIC_SITE_URL` | `https://tet.vieturestudio.com` | URL gốc dùng cho `metadataBase`, canonical, sitemap và Open Graph |
 | `DATABASE_URL` | (trống) | Chuỗi kết nối PostgreSQL (Neon). Có giá trị → chế độ Neon; trống → chế độ dữ liệu ảo |
+| `NEXT_PUBLIC_ADMIN_PATH` | `admin` | Đường dẫn bí mật của khu vực quản trị (chỉ chữ, số, `-`, `_`; vd `quan-tri-7f3k9x2m`). Khi khác `admin`, mọi URL `/admin/*` trả về 404 và khu quản trị chỉ truy cập qua `/<NEXT_PUBLIC_ADMIN_PATH>/...`. Giá trị được nhúng lúc build nên cần đặt trước khi build/deploy |
 | `ADMIN_USERNAME` | `admin` | Tên đăng nhập của tài khoản owner mặc định từ biến môi trường |
 | `ADMIN_PASSWORD` | (bắt buộc ở production; dev: `vieture2027`) | Mật khẩu đăng nhập `/admin` |
 | `ADMIN_SESSION_SECRET` | dùng `ADMIN_PASSWORD` | Bí mật ký cookie phiên admin (nên đặt riêng khi production) |
@@ -141,6 +142,7 @@ src/
 
 ### Đăng nhập & phân quyền
 
+- Địa chỉ đăng nhập là `/<NEXT_PUBLIC_ADMIN_PATH>/login` (đặt chuỗi ngẫu nhiên khó đoán trên Vercel/`.env.local`; khi đó `/admin` và `/admin/login` trả về 404, site công khai không có liên kết nào tới khu quản trị, `robots.txt` không liệt kê đường dẫn này). Proxy viết lại URL bí mật sang route nội bộ `/admin/*`.
 - Tài khoản owner mặc định lấy từ `ADMIN_USERNAME` (mặc định `admin`) + `ADMIN_PASSWORD` (dev chưa đặt → `vieture2027`; production thiếu biến này sẽ từ chối đăng nhập và báo lỗi cấu hình).
 - Có thể tạo thêm tài khoản trong `/admin/tai-khoan` (bảng `admins`, mật khẩu băm scrypt bằng `src/lib/password.ts`). Vai trò: `owner` (toàn quyền) và `staff` (không được xoá sản phẩm/đơn, không quản lý mã giảm giá hay tài khoản).
 - Phiên lưu trong cookie `vt_admin_session` (`httpOnly`, `sameSite=lax`, `secure` ở production, sống 7 ngày). Token v2 dạng `base64url("v2|<username>|<role>|<expires>").<HMAC>`; vẫn chấp nhận token legacy `${expires}.${sig}` như owner. Secret là `ADMIN_SESSION_SECRET` hoặc fallback `ADMIN_PASSWORD`.

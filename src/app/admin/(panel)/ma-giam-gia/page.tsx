@@ -7,6 +7,7 @@ import {
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import { CouponForm } from "@/components/admin/CouponForm";
 import { getAdminSession } from "@/lib/admin-auth";
+import { adminHref } from "@/lib/admin-path";
 import { formatVnd } from "@/lib/format";
 import { listCoupons } from "@/lib/store/coupons";
 
@@ -19,7 +20,7 @@ type Props = {
 export default async function AdminCouponsPage({ searchParams }: Props) {
   const session = await getAdminSession();
   if (!session || session.role !== "owner") {
-    redirect("/admin");
+    redirect(adminHref());
   }
   const [coupons, query] = await Promise.all([listCoupons(), searchParams]);
 

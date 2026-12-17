@@ -6,6 +6,7 @@ import { LoginForm } from "@/components/admin/LoginForm";
 import { Blossom } from "@/components/ui/Blossom";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
 import { getAdminUsername, isDefaultDevPassword } from "@/lib/admin-session";
+import { adminHref } from "@/lib/admin-path";
 
 export const instant = false;
 
@@ -16,7 +17,7 @@ export const metadata: Metadata = {
 
 export default async function AdminLoginPage() {
   if (await isAdminAuthenticated()) {
-    redirect("/admin");
+    redirect(adminHref());
   }
 
   return (

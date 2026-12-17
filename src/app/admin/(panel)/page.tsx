@@ -10,6 +10,7 @@ import {
 import { OrderCard } from "@/components/admin/OrderCard";
 import { formatVnd } from "@/lib/format";
 import { listOrders } from "@/lib/store/orders";
+import { adminHref } from "@/lib/admin-path";
 import { listProducts } from "@/lib/store/products";
 
 export const instant = false;
@@ -61,7 +62,7 @@ export default async function AdminDashboardPage() {
           </p>
         </div>
         <Link
-          href="/admin/san-pham/moi"
+          href={adminHref("/san-pham/moi")}
           className="inline-flex h-11 items-center gap-2 rounded-full bg-burgundy px-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory transition-colors hover:bg-wine"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
@@ -109,7 +110,7 @@ export default async function AdminDashboardPage() {
                 {outOfStock.map((product) => (
                   <li key={product.id}>
                     <Link
-                      href={`/admin/san-pham/${product.id}`}
+                      href={adminHref(`/san-pham/${product.id}`)}
                       className="text-ink/70 underline-offset-2 transition-colors hover:text-burgundy hover:underline"
                     >
                       {product.name}
@@ -128,7 +129,7 @@ export default async function AdminDashboardPage() {
             Đơn hàng gần đây
           </h2>
           <Link
-            href="/admin/don-hang"
+            href={adminHref("/don-hang")}
             className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-wine transition-colors hover:text-burgundy"
           >
             Xem tất cả

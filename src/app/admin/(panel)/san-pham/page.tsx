@@ -15,6 +15,7 @@ import {
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import { formatVnd } from "@/lib/format";
 import { listProducts } from "@/lib/store/products";
+import { adminHref } from "@/lib/admin-path";
 
 export const instant = false;
 
@@ -56,7 +57,7 @@ export default async function AdminProductsPage({
           </p>
         </div>
         <Link
-          href="/admin/san-pham/moi"
+          href={adminHref("/san-pham/moi")}
           className="inline-flex h-11 items-center gap-2 rounded-full bg-burgundy px-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory transition-colors hover:bg-wine"
         >
           <Plus className="h-4 w-4" aria-hidden="true" />
@@ -98,7 +99,7 @@ export default async function AdminProductsPage({
             hàng được cập nhật.
           </p>
           <Link
-            href="/admin/san-pham/moi"
+            href={adminHref("/san-pham/moi")}
             className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-burgundy px-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory transition-colors hover:bg-wine"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -179,7 +180,7 @@ export default async function AdminProductsPage({
                   </ConfirmSubmit>
 
                   <Link
-                    href={`/admin/san-pham/${product.id}`}
+                    href={adminHref(`/san-pham/${product.id}`)}
                     className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-burgundy/20 px-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-burgundy transition-colors hover:border-burgundy hover:bg-burgundy/5"
                   >
                     <Pencil className="h-3.5 w-3.5" aria-hidden="true" />

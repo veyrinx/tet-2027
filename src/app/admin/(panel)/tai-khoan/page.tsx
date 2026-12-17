@@ -4,6 +4,7 @@ import { deleteAdminAction } from "@/app/admin/actions";
 import { AdminAccountForm } from "@/components/admin/AdminAccountForm";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import { getAdminSession } from "@/lib/admin-auth";
+import { adminHref } from "@/lib/admin-path";
 import { getAdminUsername, isDefaultDevPassword } from "@/lib/admin-session";
 import { listAdmins } from "@/lib/store/admins";
 import { ADMIN_ROLE_LABELS } from "@/lib/store/types";
@@ -17,7 +18,7 @@ type Props = {
 export default async function AdminAccountsPage({ searchParams }: Props) {
   const session = await getAdminSession();
   if (!session || session.role !== "owner") {
-    redirect("/admin");
+    redirect(adminHref());
   }
   const [admins, query] = await Promise.all([listAdmins(), searchParams]);
   const envUsername = getAdminUsername();

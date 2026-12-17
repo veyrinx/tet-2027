@@ -43,6 +43,7 @@ import {
 import { addAuditLog } from "@/lib/store/audit";
 import { deleteOrder, updateOrderStatus } from "@/lib/store/orders";
 import { ORDER_STATUSES } from "@/lib/store/types";
+import { adminHref } from "@/lib/admin-path";
 
 const orderStatusSchema = z.enum(ORDER_STATUSES);
 
@@ -94,7 +95,7 @@ export async function loginAction(
       action: "auth.login",
       target: account.username,
     });
-    redirect("/admin");
+    redirect(adminHref(""));
   }
 
   if (username === getAdminUsername()) {
@@ -107,7 +108,7 @@ export async function loginAction(
         target: username,
         detail: "ADMIN_PASSWORD",
       });
-      redirect("/admin");
+      redirect(adminHref(""));
     }
     if (result.reason === "unconfigured" && (await listAdmins()).length === 0) {
       return {
@@ -130,7 +131,7 @@ export async function logoutAction(): Promise<void> {
     });
   }
   await endAdminSession();
-  redirect("/admin/login");
+  redirect(adminHref("/login"));
 }
 
 async function requireSession(): Promise<AdminSession | null> {
@@ -191,7 +192,7 @@ export async function createProductAction(
   }
 
   updateTag("products");
-  redirect("/admin/san-pham?created=1");
+  redirect(adminHref("/san-pham?created=1"));
 }
 
 export async function updateProductAction(
@@ -242,22 +243,22 @@ export async function updateProductAction(
   }
 
   updateTag("products");
-  redirect("/admin/san-pham?updated=1");
+  redirect(adminHref("/san-pham?updated=1"));
 }
 
 export async function deleteProductAction(formData: FormData): Promise<void> {
   if (!(await isAdminAuthenticated())) {
-    redirect("/admin/login");
+    redirect(adminHref("/login"));
   }
 
   const session = await requireOwner();
   if (!session) {
-    redirect("/admin/san-pham?error=1");
+    redirect(adminHref("/san-pham?error=1"));
   }
 
   const id = String(formData.get("id") ?? "").trim();
   if (!id) {
-    redirect("/admin/san-pham?error=1");
+    redirect(adminHref("/san-pham?error=1"));
   }
 
   let deleted = false;
@@ -268,7 +269,7 @@ export async function deleteProductAction(formData: FormData): Promise<void> {
   }
 
   if (!deleted) {
-    redirect("/admin/san-pham?error=1");
+    redirect(adminHref("/san-pham?error=1"));
   }
 
   await addAuditLog({
@@ -277,14 +278,14 @@ export async function deleteProductAction(formData: FormData): Promise<void> {
     target: id,
   });
   updateTag("products");
-  redirect("/admin/san-pham?deleted=1");
+  redirect(adminHref("/san-pham?deleted=1"));
 }
 
 export async function toggleProductStockAction(
   formData: FormData,
 ): Promise<void> {
   if (!(await isAdminAuthenticated())) {
-    redirect("/admin/login");
+    redirect(adminHref("/login"));
   }
 
   const id = String(formData.get("id") ?? "").trim();
@@ -351,12 +352,12 @@ export async function updateOrderStatusAction(
 
 export async function deleteOrderAction(formData: FormData): Promise<void> {
   if (!(await isAdminAuthenticated())) {
-    redirect("/admin/login");
+    redirect(adminHref("/login"));
   }
 
   const session = await requireOwner();
   if (!session) {
-    redirect("/admin/don-hang?error=1");
+    redirect(adminHref("/don-hang?error=1"));
   }
 
   const id = String(formData.get("id") ?? "").trim();
@@ -371,7 +372,7 @@ export async function deleteOrderAction(formData: FormData): Promise<void> {
   }
 
   if (!deleted) {
-    redirect("/admin/don-hang?error=1");
+    redirect(adminHref("/don-hang?error=1"));
   }
 
   await addAuditLog({
@@ -381,7 +382,7 @@ export async function deleteOrderAction(formData: FormData): Promise<void> {
   });
   revalidatePath("/admin/don-hang");
   revalidatePath("/admin");
-  redirect("/admin/don-hang?deleted=1");
+  redirect(adminHref("/don-hang?deleted=1"));
 }
 
 export async function createCouponAction(
@@ -422,13 +423,13 @@ export async function createCouponAction(
   }
 
   updateTag("coupons");
-  redirect("/admin/ma-giam-gia?created=1");
+  redirect(adminHref("/ma-giam-gia?created=1"));
 }
 
 export async function toggleCouponAction(formData: FormData): Promise<void> {
   const session = await requireOwner();
   if (!session) {
-    redirect("/admin/ma-giam-gia?error=1");
+    redirect(adminHref("/ma-giam-gia?error=1"));
   }
   const code = String(formData.get("code") ?? "").trim();
   const next = String(formData.get("next") ?? "") === "true";
@@ -453,7 +454,7 @@ export async function toggleCouponAction(formData: FormData): Promise<void> {
 export async function deleteCouponAction(formData: FormData): Promise<void> {
   const session = await requireOwner();
   if (!session) {
-    redirect("/admin/ma-giam-gia?error=1");
+    redirect(adminHref("/ma-giam-gia?error=1"));
   }
   const code = String(formData.get("code") ?? "").trim();
   let deleted = false;
@@ -465,7 +466,7 @@ export async function deleteCouponAction(formData: FormData): Promise<void> {
     }
   }
   if (!deleted) {
-    redirect("/admin/ma-giam-gia?error=1");
+    redirect(adminHref("/ma-giam-gia?error=1"));
   }
   await addAuditLog({
     actor: session.username,
@@ -473,7 +474,7 @@ export async function deleteCouponAction(formData: FormData): Promise<void> {
     target: code,
   });
   updateTag("coupons");
-  redirect("/admin/ma-giam-gia?deleted=1");
+  redirect(adminHref("/ma-giam-gia?deleted=1"));
 }
 
 export async function createAdminAction(
@@ -510,17 +511,17 @@ export async function createAdminAction(
     return { ok: false, error: "Không thể tạo tài khoản. Vui lòng thử lại." };
   }
 
-  redirect("/admin/tai-khoan?created=1");
+  redirect(adminHref("/tai-khoan?created=1"));
 }
 
 export async function deleteAdminAction(formData: FormData): Promise<void> {
   const session = await requireOwner();
   if (!session) {
-    redirect("/admin/tai-khoan?error=1");
+    redirect(adminHref("/tai-khoan?error=1"));
   }
   const username = String(formData.get("username") ?? "").trim().toLowerCase();
   if (!username || username === session.username) {
-    redirect("/admin/tai-khoan?error=1");
+    redirect(adminHref("/tai-khoan?error=1"));
   }
   try {
     const admins = await listAdmins();
@@ -528,12 +529,12 @@ export async function deleteAdminAction(formData: FormData): Promise<void> {
     if (target?.role === "owner") {
       const owners = admins.filter((item) => item.role === "owner");
       if (owners.length <= 1) {
-        redirect("/admin/tai-khoan?error=1");
+        redirect(adminHref("/tai-khoan?error=1"));
       }
     }
     const deleted = await deleteAdmin(username);
     if (!deleted) {
-      redirect("/admin/tai-khoan?error=1");
+      redirect(adminHref("/tai-khoan?error=1"));
     }
     await addAuditLog({
       actor: session.username,
@@ -542,7 +543,7 @@ export async function deleteAdminAction(formData: FormData): Promise<void> {
     });
   } catch (error) {
     console.error("[admin] deleteAdmin failed", error);
-    redirect("/admin/tai-khoan?error=1");
+    redirect(adminHref("/tai-khoan?error=1"));
   }
-  redirect("/admin/tai-khoan?deleted=1");
+  redirect(adminHref("/tai-khoan?deleted=1"));
 }

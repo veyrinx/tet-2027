@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { adminHref } from "@/lib/admin-path";
 import {
   LayoutDashboard,
   Package,
@@ -12,12 +13,12 @@ import {
 } from "lucide-react";
 
 const items = [
-  { href: "/admin", label: "Tổng quan", icon: LayoutDashboard, ownerOnly: false },
-  { href: "/admin/san-pham", label: "Sản phẩm", icon: Package, ownerOnly: false },
-  { href: "/admin/don-hang", label: "Đơn hàng", icon: ReceiptText, ownerOnly: false },
-  { href: "/admin/ma-giam-gia", label: "Mã giảm giá", icon: TicketPercent, ownerOnly: true },
-  { href: "/admin/nhat-ky", label: "Nhật ký", icon: ScrollText, ownerOnly: false },
-  { href: "/admin/tai-khoan", label: "Tài khoản", icon: Users, ownerOnly: true },
+  { path: "", label: "Tổng quan", icon: LayoutDashboard, ownerOnly: false },
+  { path: "/san-pham", label: "Sản phẩm", icon: Package, ownerOnly: false },
+  { path: "/don-hang", label: "Đơn hàng", icon: ReceiptText, ownerOnly: false },
+  { path: "/ma-giam-gia", label: "Mã giảm giá", icon: TicketPercent, ownerOnly: true },
+  { path: "/nhat-ky", label: "Nhật ký", icon: ScrollText, ownerOnly: false },
+  { path: "/tai-khoan", label: "Tài khoản", icon: Users, ownerOnly: true },
 ];
 
 export function AdminNav({
@@ -28,12 +29,19 @@ export function AdminNav({
   role?: "owner" | "staff";
 }) {
   const pathname = usePathname();
+  const base = adminHref();
+  const current =
+    pathname === base
+      ? "/"
+      : pathname.startsWith(`${base}/`)
+        ? pathname.slice(base.length)
+        : "/";
   const visibleItems = items.filter((item) => !item.ownerOnly || role === "owner");
 
-  const isActive = (href: string) =>
-    href === "/admin"
-      ? pathname === "/admin"
-      : pathname === href || pathname.startsWith(`${href}/`);
+  const isActive = (path: string) =>
+    path === ""
+      ? current === "/"
+      : current === path || current.startsWith(`${path}/`);
 
   if (variant === "horizontal") {
     return (
@@ -42,12 +50,13 @@ export function AdminNav({
         className="flex gap-1.5 overflow-x-auto px-4 pb-3"
       >
         {visibleItems.map((item) => {
-          const active = isActive(item.href);
+          const active = isActive(item.path);
           const Icon = item.icon;
+          const href = adminHref(item.path);
           return (
             <Link
-              key={item.href}
-              href={item.href}
+              key={item.path}
+              href={href}
               aria-current={active ? "page" : undefined}
               className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-xs font-semibold transition-colors ${
                 active
@@ -67,12 +76,13 @@ export function AdminNav({
   return (
     <nav aria-label="Điều hướng quản trị" className="mt-8 space-y-1.5">
       {visibleItems.map((item) => {
-        const active = isActive(item.href);
+        const active = isActive(item.path);
         const Icon = item.icon;
+        const href = adminHref(item.path);
         return (
           <Link
-            key={item.href}
-            href={item.href}
+            key={item.path}
+            href={href}
             aria-current={active ? "page" : undefined}
             className={`flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-medium transition-colors ${
               active

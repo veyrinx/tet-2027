@@ -2,6 +2,8 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { mockSeedOrders } from "@/data/mock-orders";
 import { products as seedProducts } from "@/data/site";
+import { getAdminPassword, getAdminUsername } from "@/lib/admin-session";
+import { hashPassword } from "@/lib/password";
 import type {
   AdminAccount,
   AuditLogEntry,
@@ -28,6 +30,18 @@ type MockGlobal = typeof globalThis & {
 const mockGlobal = globalThis as MockGlobal;
 
 function createSeedDatabase(): MockDatabase {
+  const adminPassword = getAdminPassword();
+  const admins: Array<AdminAccount & { passwordHash?: string }> = adminPassword
+    ? [
+        {
+          username: getAdminUsername(),
+          name: "Quản trị viên",
+          role: "owner",
+          createdAt: new Date(0).toISOString(),
+          passwordHash: hashPassword(adminPassword),
+        },
+      ]
+    : [];
   return {
     products: seedProducts.map((product) => ({ ...product })),
     orders: mockSeedOrders.map((order) => ({
@@ -45,7 +59,7 @@ function createSeedDatabase(): MockDatabase {
         active: true,
       },
     ],
-    admins: [],
+    admins,
     auditLogs: [],
   };
 }

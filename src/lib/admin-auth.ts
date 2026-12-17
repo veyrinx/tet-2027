@@ -9,6 +9,7 @@ import {
   type AdminSession,
 } from "@/lib/admin-session";
 import type { AdminRole } from "@/lib/store/types";
+import { adminHref } from "@/lib/admin-path";
 
 export async function getAdminSession(): Promise<AdminSession | null> {
   const token = (await cookies()).get(ADMIN_COOKIE_NAME)?.value;
@@ -27,7 +28,7 @@ export async function requireAdminPage(): Promise<AdminSession> {
   await io();
   const session = await getAdminSession();
   if (!session) {
-    redirect("/admin/login");
+    redirect(adminHref("/login"));
   }
   return session;
 }

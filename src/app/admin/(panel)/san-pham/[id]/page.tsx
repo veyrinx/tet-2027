@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink } from "lucide-react";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { findProductById } from "@/lib/store/products";
+import { adminHref } from "@/lib/admin-path";
 
 export const instant = false;
 
@@ -29,7 +30,7 @@ export default async function AdminEditProductPage({
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
-          href="/admin/san-pham"
+          href={adminHref("/san-pham")}
           className="inline-flex items-center gap-2 text-xs font-medium text-ink/55 transition-colors hover:text-burgundy"
         >
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />

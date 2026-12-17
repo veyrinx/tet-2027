@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { getAdminPath } from "@/lib/admin-path";
 import {
   ADMIN_COOKIE_NAME,
   verifySessionToken,
@@ -6,25 +7,36 @@ import {
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  const isLoginPage = pathname === "/admin/login";
+  const adminBase = `/${getAdminPath()}`;
+
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    return new NextResponse("Not Found", { status: 404 });
+  }
+
+  const isAdminArea =
+    pathname === adminBase || pathname.startsWith(`${adminBase}/`);
+  if (!isAdminArea) {
+    return NextResponse.next();
+  }
+
+  const relative = pathname.slice(adminBase.length) || "/";
+  const internalPath = relative === "/" ? "/admin" : `/admin${relative}`;
+  const isLoginPage = relative === "/login";
+
   const token = request.cookies.get(ADMIN_COOKIE_NAME)?.value;
   const authenticated = token ? await verifySessionToken(token) : false;
 
   if (!authenticated && !isLoginPage) {
-    const loginUrl = new URL("/admin/login", request.url);
-    if (pathname !== "/admin") {
-      loginUrl.searchParams.set("next", `${pathname}${search}`);
-    }
-    return NextResponse.redirect(loginUrl);
+    return NextResponse.redirect(new URL(`${adminBase}/login`, request.url));
   }
 
   if (authenticated && isLoginPage) {
-    return NextResponse.redirect(new URL("/admin", request.url));
+    return NextResponse.redirect(new URL(adminBase, request.url));
   }
 
-  return NextResponse.next();
+  return NextResponse.rewrite(new URL(`${internalPath}${search}`, request.url));
 }
 
 export const config = {
-  matcher: ["/admin/:path*"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|images|.*\\..*).*)"],
 };

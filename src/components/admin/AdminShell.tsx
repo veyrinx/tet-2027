@@ -5,6 +5,7 @@ import { logoutAction } from "@/app/admin/actions";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { Blossom } from "@/components/ui/Blossom";
 import { ADMIN_ROLE_LABELS, type AdminRole } from "@/lib/store/types";
+import { adminHref } from "@/lib/admin-path";
 
 function DataModeBadge({ mock }: { mock: boolean }) {
   if (mock) {
@@ -42,7 +43,7 @@ export function AdminShell({
     <div className="min-h-svh bg-cream text-ink lg:flex">
       <aside className="sticky top-0 hidden h-svh w-72 shrink-0 flex-col justify-between overflow-y-auto bg-burgundy-deep px-6 py-7 text-ivory lg:flex">
         <div>
-          <Link href="/admin" className="flex items-center gap-3 rounded-2xl">
+          <Link href={adminHref()} className="flex items-center gap-3 rounded-2xl">
             <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-gold/45 text-gold-light">
               <Blossom className="h-5 w-5" />
             </span>
@@ -96,7 +97,7 @@ export function AdminShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-30 border-b border-gold/20 bg-ivory/95 backdrop-blur lg:hidden">
           <div className="flex items-center justify-between gap-3 px-4 py-3">
-            <Link href="/admin" className="flex items-center gap-2.5">
+            <Link href={adminHref()} className="flex items-center gap-2.5">
               <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-wine/25 text-wine">
                 <Blossom className="h-4 w-4" />
               </span>

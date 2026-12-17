@@ -2,6 +2,8 @@ import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 import { io } from "next/cache";
 import { mockSeedOrders } from "@/data/mock-orders";
 import { products as seedProducts } from "@/data/site";
+import { getAdminPassword, getAdminUsername } from "@/lib/admin-session";
+import { hashPassword } from "@/lib/password";
 
 type NeonSql = NeonQueryFunction<false, false>;
 
@@ -119,6 +121,26 @@ async function initialize(sql: NeonSql): Promise<void> {
       created_at timestamptz NOT NULL DEFAULT now()
     )
   `;
+
+  const adminCountRows = await sql`
+    SELECT count(*)::int AS count FROM admins
+  `;
+  const adminCount = Number(
+    (adminCountRows[0] as { count?: number } | undefined)?.count ?? 0,
+  );
+  if (adminCount === 0) {
+    const adminPassword = getAdminPassword();
+    if (adminPassword) {
+      await sql`
+        INSERT INTO admins (username, name, password_hash, role)
+        VALUES (
+          ${getAdminUsername()}, 'Quản trị viên',
+          ${hashPassword(adminPassword)}, 'owner'
+        )
+        ON CONFLICT (username) DO NOTHING
+      `;
+    }
+  }
 
   await sql`
     CREATE TABLE IF NOT EXISTS audit_logs (
