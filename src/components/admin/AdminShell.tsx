@@ -7,35 +7,12 @@ import { Blossom } from "@/components/ui/Blossom";
 import { ADMIN_ROLE_LABELS, type AdminRole } from "@/lib/store/types";
 import { adminHref } from "@/lib/admin-path";
 
-function DataModeBadge({ mock }: { mock: boolean }) {
-  if (mock) {
-    return (
-      <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/15 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-gold-light">
-        <span className="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true" />
-        Dữ liệu ảo (mock)
-      </span>
-    );
-  }
-
-  return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-[#8fbf6f]/35 bg-[#8fbf6f]/15 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#d9ebc9]">
-      <span
-        className="h-1.5 w-1.5 rounded-full bg-[#9fd07c]"
-        aria-hidden="true"
-      />
-      Neon Postgres
-    </span>
-  );
-}
-
 export function AdminShell({
   children,
-  mock,
   username,
   role,
 }: {
   children: ReactNode;
-  mock: boolean;
   username: string;
   role: AdminRole;
 }) {
@@ -56,10 +33,6 @@ export function AdminShell({
               </span>
             </span>
           </Link>
-
-          <div className="mt-6">
-            <DataModeBadge mock={mock} />
-          </div>
 
           <AdminNav role={role} />
         </div>
@@ -109,12 +82,6 @@ export function AdminShell({
               </span>
             </Link>
             <div className="flex items-center gap-2">
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  mock ? "bg-gold-deep" : "bg-[#6d8b57]"
-                }`}
-                title={mock ? "Dữ liệu ảo (mock)" : "Neon Postgres"}
-              />
               <a
                 href="/"
                 target="_blank"

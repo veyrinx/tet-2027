@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import {
   createContext,
   useCallback,
@@ -8,8 +9,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { OrderDialog } from "@/components/order/OrderDialog";
 import type { BankInfo, Coupon, Product } from "@/lib/store/types";
+
+const OrderDialog = dynamic(
+  () =>
+    import("@/components/order/OrderDialog").then((module) => module.OrderDialog),
+  { ssr: false },
+);
 
 type OrderContextValue = {
   openOrder: (productId?: string) => void;
@@ -21,7 +27,7 @@ const OrderContext = createContext<OrderContextValue | null>(null);
 export function useOrder(): OrderContextValue {
   const context = useContext(OrderContext);
   if (!context) {
-    throw new Error("useOrder phải được dùng bên trong OrderProvider.");
+    throw new Error("OrderProvider phải được dùng bên trong OrderProvider.");
   }
   return context;
 }

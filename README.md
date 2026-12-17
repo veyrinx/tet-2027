@@ -178,7 +178,6 @@ src/
 | Lưu trữ | PostgreSQL Neon, bảng `products` + `orders` | `data/mock-db.json` (gitignore) |
 | Khởi tạo | Tự `CREATE TABLE IF NOT EXISTS`, seed 4 sản phẩm khi bảng trống, seed 12 đơn ảo khi bảng `orders` trống | Tự tạo file từ `src/data/site.ts` + `src/data/mock-orders.ts` nếu chưa có |
 | Ghi đồng thời | Transaction/query phía Postgres | Hàng đợi ghi tuần tự trong tiến trình + ghi file tạm rồi rename |
-| Badge trong admin | `Neon Postgres` | `Dữ liệu ảo (mock)` |
 
 - **Tương thích schema cũ:** nếu bảng `orders` từ phiên bản trước còn cột `customer_full_name`, bước khởi tạo sẽ thêm cột `customer_name`, copy dữ liệu sang, bỏ ràng buộc NOT NULL trên cột cũ và đặt NOT NULL cho cột mới — dữ liệu đơn cũ được giữ nguyên.
 - **Reset dữ liệu ảo:** xoá `data/mock-db.json` rồi tải lại trang (file sẽ được seed lại). **Reset dữ liệu Neon:** xoá dữ liệu trong bảng `products` / `orders` tương ứng rồi khởi động lại server để seed lại (hoặc đặt `SEED_FAKE_ORDERS=false` để không seed đơn ảo).
@@ -253,7 +252,7 @@ curl -X POST http://localhost:3000/api/orders \
 
 - `npx next typegen`, `npx tsc --noEmit`, `npm run lint`, `npm run build`: đều đạt. Build sinh `/` tĩnh (cache `getProducts` 1h), các trang admin và `/api/orders` động; có `proxy.ts` bảo vệ `/admin/*`.
 - **Kiểm thử E2E bằng Chromium (Playwright) trên dev server với Neon thật** (desktop 1440×900 + mobile 390×844, không lỗi console/page error):
-  - Chưa đăng nhập vào `/admin` bị chuyển về `/admin/login`; sai mật khẩu bị từ chối; đúng mật khẩu (mật khẩu dev mặc định) vào dashboard, badge hiển thị `Neon Postgres`.
+  - Chưa đăng nhập vào `/admin` bị chuyển về `/admin/login`; sai mật khẩu bị từ chối; đúng mật khẩu (mật khẩu dev mặc định) vào dashboard.
   - Form thêm sản phẩm: báo lỗi từng trường khi rỗng, tự sinh slug từ tên, chặn mã trùng (`mam-qua-thinh-vuong`), tạo thành công sản phẩm mới.
   - Trang chủ cập nhật ngay sản phẩm mới; đặt đơn qua `OrderDialog` (chọn sẵn sản phẩm, tính đúng tạm tính), đơn xuất hiện trong `/admin/don-hang` với đúng khách/sản phẩm/tổng tiền.
   - Cập nhật trạng thái đơn sang "Đã xác nhận" (badge và select đồng bộ); xoá đơn có xác nhận và biến mất khỏi danh sách.
@@ -261,8 +260,8 @@ curl -X POST http://localhost:3000/api/orders \
   - Đăng xuất → quay lại `/admin` bị chặn; các trang admin trên mobile (dashboard, sản phẩm, đơn hàng, thêm sản phẩm) không tràn ngang (`scrollWidth = innerWidth = 390`).
   - Đã chụp và rà lại giao diện admin desktop/mobile (login, dashboard, danh sách sản phẩm, form thêm sản phẩm, đơn hàng).
 - **Kiểm thử production (`next start`) ở cả hai chế độ:**
-  - Có `DATABASE_URL` + `ADMIN_PASSWORD`: ẩn gợi ý mật khẩu dev, sai mật khẩu bị từ chối, đúng mật khẩu vào dashboard badge `Neon Postgres`, danh sách đơn đọc từ Neon.
-  - Không có `DATABASE_URL` (dữ liệu ảo): badge `Dữ liệu ảo (mock)`, `data/mock-db.json` được tạo và hiển thị đủ 12 đơn ảo; đã xoá file mock sau khi test.
+  - Có `DATABASE_URL` + `ADMIN_PASSWORD`: ẩn gợi ý mật khẩu dev, sai mật khẩu bị từ chối, đúng mật khẩu vào dashboard, danh sách đơn đọc từ Neon.
+  - Không có `DATABASE_URL` (dữ liệu ảo): `data/mock-db.json` được tạo và hiển thị đủ 12 đơn ảo; đã xoá file mock sau khi test.
 - **Tương thích dữ liệu cũ:** xác nhận bảng `orders` legacy (cột `customer_full_name`, 5 đơn cũ) được migrate tự động sang `customer_name` và đọc được trong admin.
 - Dữ liệu test (sản phẩm `hop-qua-kiem-thu`, đơn kiểm thử) đã được dọn khỏi DB; Neon còn 4 sản phẩm mẫu và 5 đơn cũ.
 - Kiểm thử API bằng `curl` (từ giai đoạn trước): tạo đơn hợp lệ (`201`), thiếu/sai trường (`400` + `fieldErrors`), JSON hỏng (`400`), sai `Content-Type` (`415`), honeypot (`400`), body quá lớn (`413`), vượt rate limit (`429` + `Retry-After`).

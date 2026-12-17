@@ -35,7 +35,7 @@ export default async function SiteLayout({
       <div className="grain" aria-hidden="true" />
       <FallingPetals />
       <noscript>
-        <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
+        <style>{`[data-reveal]{opacity:1!important;transform:none!important;filter:none!important}`}</style>
       </noscript>
       <OrderProvider products={products} coupons={coupons} bank={bank}>
         <Header />

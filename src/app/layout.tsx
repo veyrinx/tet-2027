@@ -8,23 +8,24 @@ import { Analytics } from "@/components/analytics/Analytics";
 const playfair = Playfair_Display({
   variable: "--font-playfair",
   subsets: ["latin", "vietnamese"],
-  weight: ["400", "500", "600", "700", "800"],
   style: ["normal", "italic"],
   display: "swap",
 });
 
 const thuPhap = localFont({
-  src: "./fonts/UTMThuPhapThienAn.ttf",
+  src: "./fonts/UTMThuPhapThienAn.woff2",
   variable: "--font-thu-phap",
   weight: "400",
   style: "normal",
   display: "swap",
+  preload: true,
+  fallback: ["Georgia", "serif"],
+  adjustFontFallback: "Times New Roman",
 });
 
 const manrope = Manrope({
   variable: "--font-manrope",
   subsets: ["latin", "vietnamese"],
-  weight: ["300", "400", "500", "600", "700"],
   display: "swap",
 });
 

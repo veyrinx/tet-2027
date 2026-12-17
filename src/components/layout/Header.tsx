@@ -1,13 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  useScroll,
-} from "motion/react";
 import { Mail, Menu, Phone, X } from "lucide-react";
 import { OrderButton } from "@/components/order/OrderButton";
 import { Blossom } from "@/components/ui/Blossom";
@@ -15,22 +9,41 @@ import { Logo } from "@/components/ui/Logo";
 import { btnGold } from "@/components/ui/button-styles";
 import { siteConfig } from "@/data/site";
 
-const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
 export function Header() {
   const pathname = usePathname();
   const homeHref = (href: string) =>
     href.startsWith("#") && pathname !== "/" ? `/${href}` : href;
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll();
+  const progressRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
-    onScroll();
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const { scrollY, innerHeight } = window;
+      setScrolled(scrollY > 24);
+      if (progressRef.current) {
+        const max = document.documentElement.scrollHeight - innerHeight;
+        const progress = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0;
+        progressRef.current.style.transform = `scaleX(${progress})`;
+      }
+    };
+    const onScroll = () => {
+      if (!frame) {
+        frame = requestAnimationFrame(update);
+      }
+    };
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (frame) {
+        cancelAnimationFrame(frame);
+      }
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -164,23 +177,19 @@ export function Header() {
             </button>
           </div>
 
-          <motion.span
+          <span
+            ref={progressRef}
             aria-hidden="true"
-            style={{ scaleX: scrollYProgress }}
+            style={{ transform: "scaleX(0)" }}
             className="absolute inset-x-0 bottom-0 h-[2px] origin-left bg-gradient-to-r from-gold-deep via-gold to-wine"
           />
         </header>
       </div>
 
-      <AnimatePresence>
-        {menuOpen ? (
-          <motion.div
+      {menuOpen ? (
+          <div
             id="mobile-menu"
-            initial={reduceMotion ? false : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={reduceMotion ? undefined : { opacity: 0 }}
-            transition={{ duration: 0.25, ease: EASE_OUT }}
-            className="fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto overscroll-contain bg-burgundy-deep px-6 pb-12 pt-10 sm:px-8 lg:hidden"
+            className="animate-menu-in fixed inset-x-0 bottom-0 top-16 z-40 overflow-y-auto overscroll-contain bg-burgundy-deep px-6 pb-12 pt-10 sm:px-8 lg:hidden"
           >
             <p className="flex items-center gap-3 text-[9.5px] font-semibold uppercase tracking-[0.3em] text-gold/80">
               <span className="h-px w-7 bg-gold/50" aria-hidden="true" />
@@ -240,9 +249,8 @@ export function Header() {
                 </p>
               </div>
             </div>
-          </motion.div>
+          </div>
         ) : null}
-      </AnimatePresence>
     </>
   );
 }

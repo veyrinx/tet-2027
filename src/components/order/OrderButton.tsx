@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { useOrder } from "@/components/order/OrderProvider";
+import { preloadOrderDialog } from "@/components/order/order-dialog-loader";
 
 type OrderButtonProps = {
   children: ReactNode;
@@ -28,6 +29,9 @@ export function OrderButton({
         openOrder(productId);
         onClick?.();
       }}
+      onPointerEnter={preloadOrderDialog}
+      onFocus={preloadOrderDialog}
+      onTouchStart={preloadOrderDialog}
       {...rest}
     >
       {children}
