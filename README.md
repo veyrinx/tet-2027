@@ -47,8 +47,8 @@ npm run dev        # http://localhost:3000 — admin: http://localhost:3000/admi
 ```
 
 - Chưa cấu hình `DATABASE_URL` → chạy bằng dữ liệu ảo (`data/mock-db.json`, tự tạo lần đầu).
-- Đã cấu hình `DATABASE_URL` → chạy trên Neon (bảng `products`, `orders` tự tạo và seed lần đầu).
-- Ở môi trường phát triển, nếu chưa đặt `ADMIN_PASSWORD`, mật khẩu đăng nhập admin mặc định là `vieture2027` (trang login có gợi ý). Ở production, `ADMIN_PASSWORD` là bắt buộc.
+- Đã cấu hình `DATABASE_URL` → chạy trên Neon (bảng `products`, `orders`, `admins` tự tạo và seed lần đầu).
+- Tài khoản owner mặc định (`ADMIN_USERNAME`/`ADMIN_PASSWORD`, dev chưa đặt thì là `admin`/`vieture2027`) được băm mật khẩu và seed vào bảng `admins` khi bảng đang trống. Ở production, thiếu `ADMIN_PASSWORD` thì không seed và trang đăng nhập sẽ báo thiếu cấu hình.
 
 Chạy production:
 
@@ -76,8 +76,8 @@ Sao chép `.env.example` thành `.env.local` rồi điền giá trị thật (`.
 | `NEXT_PUBLIC_SITE_URL` | `https://tet.vieturestudio.com` | URL gốc dùng cho `metadataBase`, canonical, sitemap và Open Graph |
 | `DATABASE_URL` | (trống) | Chuỗi kết nối PostgreSQL (Neon). Có giá trị → chế độ Neon; trống → chế độ dữ liệu ảo |
 | `NEXT_PUBLIC_ADMIN_PATH` | `admin` | Đường dẫn bí mật của khu vực quản trị (chỉ chữ, số, `-`, `_`; vd `quan-tri-7f3k9x2m`). Khi khác `admin`, mọi URL `/admin/*` trả về 404 và khu quản trị chỉ truy cập qua `/<NEXT_PUBLIC_ADMIN_PATH>/...`. Giá trị được nhúng lúc build nên cần đặt trước khi build/deploy |
-| `ADMIN_USERNAME` | `admin` | Tên đăng nhập của tài khoản owner mặc định từ biến môi trường |
-| `ADMIN_PASSWORD` | (bắt buộc ở production; dev: `vieture2027`) | Mật khẩu đăng nhập `/admin` |
+| `ADMIN_USERNAME` | `admin` | Tên đăng nhập của tài khoản owner mặc định được seed vào bảng `admins` |
+| `ADMIN_PASSWORD` | (bắt buộc ở production; dev: `vieture2027`) | Mật khẩu của tài khoản owner mặc định được băm (scrypt) vào bảng `admins` |
 | `ADMIN_SESSION_SECRET` | dùng `ADMIN_PASSWORD` | Bí mật ký cookie phiên admin (nên đặt riêng khi production) |
 | `SEED_FAKE_ORDERS` | `true` | Đặt `false` để không tự seed đơn hàng ảo khi bảng `orders` đang trống |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | (trống) | Gửi thông báo đơn mới qua Telegram bot (tuỳ chọn) |
@@ -142,12 +142,12 @@ src/
 
 ### Đăng nhập & phân quyền
 
-- Địa chỉ đăng nhập là `/<NEXT_PUBLIC_ADMIN_PATH>/login` (đặt chuỗi ngẫu nhiên khó đoán trên Vercel/`.env.local`; khi đó `/admin` và `/admin/login` trả về 404, site công khai không có liên kết nào tới khu quản trị, `robots.txt` không liệt kê đường dẫn này). Proxy viết lại URL bí mật sang route nội bộ `/admin/*`.
-- Tài khoản owner mặc định lấy từ `ADMIN_USERNAME` (mặc định `admin`) + `ADMIN_PASSWORD` (dev chưa đặt → `vieture2027`; production thiếu biến này sẽ từ chối đăng nhập và báo lỗi cấu hình).
+- Địa chỉ đăng nhập mặc định là `/admin/login` (`robots.txt` chặn `/admin`, metadata admin `noindex`). Nếu muốn ẩn thêm, có thể đặt `NEXT_PUBLIC_ADMIN_PATH` thành chuỗi ngẫu nhiên khó đoán: khi đó `/admin/*` trả về 404 và chỉ truy cập được qua `/<NEXT_PUBLIC_ADMIN_PATH>/...` (giá trị nhúng lúc build).
+- Tài khoản owner mặc định lấy từ `ADMIN_USERNAME` (mặc định `admin`) + `ADMIN_PASSWORD` (dev chưa đặt → `vieture2027`; production thiếu biến này sẽ từ chối đăng nhập và báo lỗi cấu hình), được seed vào bảng `admins` (mật khẩu băm scrypt) khi bảng đang trống; môi trường không có `DATABASE_URL` seed vào `data/mock-db.json`.
 - Có thể tạo thêm tài khoản trong `/admin/tai-khoan` (bảng `admins`, mật khẩu băm scrypt bằng `src/lib/password.ts`). Vai trò: `owner` (toàn quyền) và `staff` (không được xoá sản phẩm/đơn, không quản lý mã giảm giá hay tài khoản).
 - Phiên lưu trong cookie `vt_admin_session` (`httpOnly`, `sameSite=lax`, `secure` ở production, sống 7 ngày). Token v2 dạng `base64url("v2|<username>|<role>|<expires>").<HMAC>`; vẫn chấp nhận token legacy `${expires}.${sig}` như owner. Secret là `ADMIN_SESSION_SECRET` hoặc fallback `ADMIN_PASSWORD`.
 - `src/proxy.ts` kiểm tra token để chuyển hướng sớm; layout `(panel)` và **mọi Server Action** đều xác thực lại phía server và ghi audit log.
-- Đăng nhập bị giới hạn 6 lần / 10 phút / IP. Mật khẩu DB so sánh constant-time, mật khẩu env băm SHA-256 constant-time.
+- Chống dò mật khẩu nhiều lớp: rate limit trong bộ nhớ 6 lần / 10 phút / IP; ghi nhận thất bại bền vững trong bảng `admin_login_attempts` (Neon) / `loginAttempts` (mock) — khoá tạm tài khoản 15 phút sau 5 lần sai và khoá IP 15 phút sau 10 lần sai; mọi lần đăng nhập thất bại/bị chặn đều ghi audit log (`auth.login_failed`, `auth.login_blocked`). Đăng nhập thành công xoá lịch sử thất bại của IP/tài khoản đó. Mật khẩu DB so sánh constant-time, mật khẩu env băm SHA-256 constant-time.
 
 ### Các trang quản trị khác
 

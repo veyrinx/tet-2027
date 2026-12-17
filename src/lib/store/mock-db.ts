@@ -8,6 +8,7 @@ import type {
   AdminAccount,
   AuditLogEntry,
   Coupon,
+  LoginAttempt,
   Product,
   StoredOrder,
 } from "@/lib/store/types";
@@ -21,6 +22,7 @@ export type MockDatabase = {
   coupons: Coupon[];
   admins: AdminAccount[];
   auditLogs: AuditLogEntry[];
+  loginAttempts: LoginAttempt[];
 };
 
 type MockGlobal = typeof globalThis & {
@@ -61,6 +63,7 @@ function createSeedDatabase(): MockDatabase {
     ],
     admins,
     auditLogs: [],
+    loginAttempts: [],
   };
 }
 
@@ -106,6 +109,7 @@ function parseDatabase(raw: string): MockDatabase {
     coupons: Array.isArray(db.coupons) ? db.coupons : createSeedDatabase().coupons,
     admins: Array.isArray(db.admins) ? db.admins : [],
     auditLogs: Array.isArray(db.auditLogs) ? db.auditLogs : [],
+    loginAttempts: Array.isArray(db.loginAttempts) ? db.loginAttempts : [],
   };
 }
 

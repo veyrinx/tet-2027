@@ -41,6 +41,11 @@ import {
   setCouponActive,
 } from "@/lib/store/coupons";
 import { addAuditLog } from "@/lib/store/audit";
+import {
+  clearLoginFailures,
+  getLoginLockStatus,
+  recordLoginFailure,
+} from "@/lib/store/login-guard";
 import { deleteOrder, updateOrderStatus } from "@/lib/store/orders";
 import { ORDER_STATUSES } from "@/lib/store/types";
 import { adminHref } from "@/lib/admin-path";
@@ -80,6 +85,23 @@ export async function loginAction(
     return { error: "Vui lòng nhập mật khẩu quản trị." };
   }
 
+  const lock = await getLoginLockStatus(ip, username);
+  if (lock.locked) {
+    const minutes = Math.max(1, Math.ceil(lock.retryAfterSeconds / 60));
+    await addAuditLog({
+      actor: username,
+      action: "auth.login_blocked",
+      target: lock.scope === "account" ? "account" : "ip",
+      detail: `IP ${ip}`,
+    });
+    return {
+      error:
+        lock.scope === "account"
+          ? `Tài khoản đang tạm khoá do đăng nhập sai quá nhiều lần. Vui lòng thử lại sau ${minutes} phút.`
+          : `Địa chỉ của bạn đã thử đăng nhập quá nhiều lần. Vui lòng thử lại sau ${minutes} phút.`,
+    };
+  }
+
   let account = null;
   try {
     account = await verifyAdminAccount(username, password);
@@ -89,6 +111,7 @@ export async function loginAction(
   }
 
   if (account) {
+    await clearLoginFailures(ip, username);
     await startAdminSession({ username: account.username, role: account.role });
     await addAuditLog({
       actor: account.username,
@@ -101,6 +124,7 @@ export async function loginAction(
   if (username === getAdminUsername()) {
     const result = await verifyAdminPassword(password);
     if (result.ok) {
+      await clearLoginFailures(ip, username);
       await startAdminSession({ username, role: "owner" });
       await addAuditLog({
         actor: username,
@@ -118,6 +142,13 @@ export async function loginAction(
     }
   }
 
+  await recordLoginFailure(ip, username);
+  await addAuditLog({
+    actor: username,
+    action: "auth.login_failed",
+    target: username,
+    detail: `IP ${ip}`,
+  });
   return { error: "Tên đăng nhập hoặc mật khẩu không đúng. Vui lòng thử lại." };
 }
 

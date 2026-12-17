@@ -105,3 +105,9 @@ export type BankInfo = {
   accountName: string;
   bin: string;
 };
+
+export type LoginAttempt = {
+  ip: string;
+  username: string;
+  createdAt: string;
+};

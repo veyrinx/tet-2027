@@ -158,6 +158,27 @@ async function initialize(sql: NeonSql): Promise<void> {
   `;
 
   await sql`
+    CREATE TABLE IF NOT EXISTS admin_login_attempts (
+      id bigserial PRIMARY KEY,
+      ip text NOT NULL,
+      username text NOT NULL DEFAULT '',
+      created_at timestamptz NOT NULL DEFAULT now()
+    )
+  `;
+  await sql`
+    CREATE INDEX IF NOT EXISTS admin_login_attempts_ip_idx
+    ON admin_login_attempts (ip, created_at DESC)
+  `;
+  await sql`
+    CREATE INDEX IF NOT EXISTS admin_login_attempts_username_idx
+    ON admin_login_attempts (username, created_at DESC)
+  `;
+  await sql`
+    CREATE INDEX IF NOT EXISTS admin_login_attempts_created_idx
+    ON admin_login_attempts (created_at DESC)
+  `;
+
+  await sql`
     CREATE INDEX IF NOT EXISTS orders_created_at_idx
     ON orders (created_at DESC)
   `;

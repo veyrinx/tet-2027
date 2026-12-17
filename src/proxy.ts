@@ -9,7 +9,10 @@ export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const adminBase = `/${getAdminPath()}`;
 
-  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+  if (
+    adminBase !== "/admin" &&
+    (pathname === "/admin" || pathname.startsWith("/admin/"))
+  ) {
     return new NextResponse("Not Found", { status: 404 });
   }
 
@@ -32,6 +35,10 @@ export async function proxy(request: NextRequest) {
 
   if (authenticated && isLoginPage) {
     return NextResponse.redirect(new URL(adminBase, request.url));
+  }
+
+  if (adminBase === "/admin") {
+    return NextResponse.next();
   }
 
   return NextResponse.rewrite(new URL(`${internalPath}${search}`, request.url));
