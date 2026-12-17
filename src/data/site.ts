@@ -188,6 +188,7 @@ export const siteConfig = {
     { label: "Câu chuyện", href: "#cau-chuyen" },
     { label: "Hỏi đáp", href: "#hoi-dap" },
     { label: "Liên hệ", href: "#lien-he" },
+    { label: "Tra cứu đơn", href: "/tra-cuu-don" },
   ],
   contact: {
     hotlineLabel: "1900 0000",

@@ -10,7 +10,15 @@ export default async function AdminPanelLayout({
 }: {
   children: ReactNode;
 }) {
-  await requireAdminPage();
+  const session = await requireAdminPage();
 
-  return <AdminShell mock={!isNeonConfigured()}>{children}</AdminShell>;
+  return (
+    <AdminShell
+      mock={!isNeonConfigured()}
+      username={session.username}
+      role={session.role}
+    >
+      {children}
+    </AdminShell>
+  );
 }

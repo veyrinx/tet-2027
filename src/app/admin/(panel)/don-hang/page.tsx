@@ -1,5 +1,6 @@
 import {
   CheckCircle2,
+  Download,
   ReceiptText,
   TriangleAlert,
 } from "lucide-react";
@@ -36,10 +37,19 @@ export default async function AdminOrdersPage({ searchParams }: OrdersPageProps)
         <h1 className="mt-2 font-display text-[clamp(2rem,3.4vw,2.6rem)] leading-tight text-burgundy">
           Đơn hàng
         </h1>
-        <p className="mt-2 text-sm leading-relaxed text-ink/60">
-          {orders.length} đơn hàng · cập nhật trạng thái xử lý và xoá đơn khi
-          cần.
-        </p>
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+          <p className="text-sm leading-relaxed text-ink/60">
+            {orders.length} đơn hàng · cập nhật trạng thái xử lý và xoá đơn khi
+            cần.
+          </p>
+          <a
+            href="/api/admin/orders/export"
+            className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-burgundy/15 bg-ivory px-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-burgundy transition-colors hover:bg-burgundy hover:text-ivory"
+          >
+            <Download className="h-4 w-4" aria-hidden="true" />
+            Xuất CSV
+          </a>
+        </div>
       </header>
 
       {query.deleted ? (

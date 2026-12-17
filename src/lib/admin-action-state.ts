@@ -16,3 +16,7 @@ export type OrderActionState = {
 };
 
 export const initialOrderActionState: OrderActionState = { ok: true };
+
+export type CouponFormState = ProductFormState;
+
+export const initialCouponFormState: CouponFormState = { ok: true };

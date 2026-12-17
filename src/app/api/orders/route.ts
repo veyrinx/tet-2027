@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import { orderSchema } from "@/lib/order-schema";
+import { calculatePricing, resolveCoupon } from "@/lib/pricing";
 import { consumeRateLimit } from "@/lib/rate-limit";
+import { notifyNewOrder } from "@/lib/notify";
 import { saveOrder } from "@/lib/store/orders";
+import { findCouponByCode } from "@/lib/store/coupons";
 import { findProductById } from "@/lib/store/products";
 
 const MAX_BODY_BYTES = 8_000;
@@ -104,6 +107,29 @@ export async function POST(request: Request) {
     });
   }
 
+  const subtotal = product.price * parsed.data.quantity;
+  let coupon;
+  if (parsed.data.couponCode) {
+    try {
+      coupon = await findCouponByCode(parsed.data.couponCode);
+    } catch (error) {
+      console.error("[orders] failed to load coupon", error);
+      return jsonError("Không thể kiểm tra mã giảm giá lúc này.", 500);
+    }
+    const resolved = resolveCoupon(coupon ? [coupon] : [], parsed.data.couponCode, subtotal);
+    if (!resolved.ok) {
+      return jsonError(resolved.message, 400, {
+        fieldErrors: { couponCode: resolved.message },
+      });
+    }
+    coupon = resolved.coupon;
+  }
+  const pricing = calculatePricing({
+    unitPrice: product.price,
+    quantity: parsed.data.quantity,
+    coupon,
+  });
+
   try {
     const order = await saveOrder({
       customer: {
@@ -116,7 +142,12 @@ export async function POST(request: Request) {
         unitPrice: product.price,
       },
       quantity: parsed.data.quantity,
-      total: product.price * parsed.data.quantity,
+      subtotal: pricing.subtotal,
+      discount: pricing.discount,
+      shippingFee: pricing.shippingFee,
+      couponCode: coupon?.code,
+      paymentMethod: parsed.data.paymentMethod,
+      total: pricing.total,
       address: parsed.data.address,
       note: parsed.data.note,
     });
@@ -124,6 +155,7 @@ export async function POST(request: Request) {
     console.info(
       `[orders] created ${order.id} (${order.quantity} x ${product.id})`,
     );
+    await notifyNewOrder(order);
 
     return NextResponse.json(
       {
@@ -132,7 +164,11 @@ export async function POST(request: Request) {
           id: order.id,
           productName: product.name,
           quantity: order.quantity,
+          subtotal: order.subtotal,
+          discount: order.discount,
+          shippingFee: order.shippingFee,
           total: order.total,
+          paymentMethod: order.paymentMethod,
         },
       },
       { status: 201 },

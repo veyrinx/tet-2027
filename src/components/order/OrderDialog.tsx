@@ -8,6 +8,8 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import Image from "next/image";
+import Link from "next/link";
 import { useReducedMotion, motion } from "motion/react";
 import {
   ArrowRight,
@@ -22,7 +24,13 @@ import {
 import { Blossom } from "@/components/ui/Blossom";
 import { formatVnd } from "@/lib/format";
 import { ORDER_QUANTITY_MAX, orderSchema } from "@/lib/order-schema";
-import type { Product } from "@/lib/store/types";
+import { calculatePricing, resolveCoupon } from "@/lib/pricing";
+import type {
+  BankInfo,
+  Coupon,
+  PaymentMethod,
+  Product,
+} from "@/lib/store/types";
 
 type FieldName =
   | "fullName"
@@ -30,7 +38,9 @@ type FieldName =
   | "productId"
   | "quantity"
   | "address"
-  | "note";
+  | "note"
+  | "couponCode"
+  | "paymentMethod";
 
 type FieldErrors = Partial<Record<FieldName, string>>;
 
@@ -41,13 +51,19 @@ type FormState = {
   quantity: number;
   address: string;
   note: string;
+  couponCode: string;
+  paymentMethod: PaymentMethod;
 };
 
 type Confirmation = {
   orderId: string;
   productName: string;
   quantity: number;
+  subtotal: number;
+  discount: number;
+  shippingFee: number;
   total: number;
+  paymentMethod: PaymentMethod;
 };
 
 const FIELD_ORDER: FieldName[] = [
@@ -57,6 +73,8 @@ const FIELD_ORDER: FieldName[] = [
   "quantity",
   "address",
   "note",
+  "couponCode",
+  "paymentMethod",
 ];
 
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
@@ -120,12 +138,16 @@ function FieldShell({
 type OrderDialogProps = {
   initialProductId?: string;
   products: Product[];
+  coupons: Coupon[];
+  bank: BankInfo;
   onClose: () => void;
 };
 
 export function OrderDialog({
   initialProductId,
   products,
+  coupons,
+  bank,
   onClose,
 }: OrderDialogProps) {
   const reduceMotion = useReducedMotion();
@@ -149,6 +171,8 @@ export function OrderDialog({
     quantity: 1,
     address: "",
     note: "",
+    couponCode: "",
+    paymentMethod: "cod",
   }));
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -161,9 +185,16 @@ export function OrderDialog({
       availableProducts[0],
     [availableProducts, form.productId],
   );
-  const estimatedTotal = selectedProduct
+  const subtotal = selectedProduct
     ? selectedProduct.price * form.quantity
     : 0;
+  const couponResolution = resolveCoupon(coupons, form.couponCode, subtotal);
+  const pricing = calculatePricing({
+    unitPrice: selectedProduct?.price ?? 0,
+    quantity: form.quantity,
+    coupon: couponResolution.ok ? couponResolution.coupon : null,
+  });
+  const estimatedTotal = pricing.total;
 
   useEffect(() => {
     submittingRef.current = submitting;
@@ -264,6 +295,8 @@ export function OrderDialog({
       quantity: form.quantity,
       address: form.address,
       note: form.note,
+      couponCode: form.couponCode,
+      paymentMethod: form.paymentMethod,
     });
 
     if (!parsed.success) {
@@ -303,7 +336,11 @@ export function OrderDialog({
               id: string;
               productName?: string;
               quantity?: number;
+              subtotal?: number;
+              discount?: number;
+              shippingFee?: number;
               total?: number;
+              paymentMethod?: PaymentMethod;
             };
             fieldErrors?: FieldErrors;
             error?: string;
@@ -325,7 +362,11 @@ export function OrderDialog({
         orderId: data.order.id,
         productName: selectedProduct.name,
         quantity: form.quantity,
+        subtotal: data.order.subtotal ?? subtotal,
+        discount: data.order.discount ?? pricing.discount,
+        shippingFee: data.order.shippingFee ?? pricing.shippingFee,
         total: data.order.total ?? estimatedTotal,
+        paymentMethod: data.order.paymentMethod ?? form.paymentMethod,
       });
     } catch (error) {
       if (error instanceof DOMException && error.name === "AbortError") {
@@ -411,16 +452,75 @@ export function OrderDialog({
                     {confirmation.productName} × {confirmation.quantity}
                   </dd>
                 </div>
-                <div className="flex justify-between gap-4 border-t border-beige pt-3">
+                <div className="flex justify-between gap-4">
                   <dt className="text-ink/60">Tạm tính</dt>
+                  <dd className="text-ink">{formatVnd(confirmation.subtotal)}</dd>
+                </div>
+                {confirmation.discount > 0 ? (
+                  <div className="flex justify-between gap-4 text-[#4d6a3a]">
+                    <dt>Giảm giá</dt>
+                    <dd>-{formatVnd(confirmation.discount)}</dd>
+                  </div>
+                ) : null}
+                {confirmation.shippingFee > 0 ? (
+                  <div className="flex justify-between gap-4">
+                    <dt className="text-ink/60">Phí giao hàng</dt>
+                    <dd className="text-ink">{formatVnd(confirmation.shippingFee)}</dd>
+                  </div>
+                ) : null}
+                <div className="flex justify-between gap-4 border-t border-beige pt-3">
+                  <dt className="text-ink/60">Tổng thanh toán</dt>
                   <dd className="font-display text-lg text-burgundy">
                     {formatVnd(confirmation.total)}
                   </dd>
                 </div>
               </dl>
+              {confirmation.paymentMethod === "transfer" ? (
+                <div className="mt-4 rounded-xl border border-gold/35 bg-gold/10 p-4 text-left text-xs leading-relaxed text-ink/70">
+                  <p className="font-semibold text-burgundy">Chuyển khoản ngân hàng</p>
+                  {bank.accountNo ? (
+                    <>
+                      <p className="mt-1.5">
+                        Ngân hàng: <span className="font-medium text-ink">{bank.name || bank.bin}</span>
+                      </p>
+                      <p>
+                        Số tài khoản: <span className="font-semibold tracking-wide text-burgundy">{bank.accountNo}</span>
+                      </p>
+                      {bank.accountName ? (
+                        <p>
+                          Chủ tài khoản: <span className="font-medium text-ink">{bank.accountName}</span>
+                        </p>
+                      ) : null}
+                      <p>
+                        Nội dung: <span className="font-semibold text-burgundy">{confirmation.orderId}</span>
+                      </p>
+                      {bank.bin ? (
+                        <Image
+                          src={`https://img.vietqr.io/image/${bank.bin}-${bank.accountNo}-compact2.png?amount=${confirmation.total}&addInfo=${encodeURIComponent(confirmation.orderId)}`}
+                          alt="Mã QR chuyển khoản"
+                          width={180}
+                          height={180}
+                          unoptimized
+                          className="mx-auto mt-3 rounded-xl border border-beige bg-white p-2"
+                        />
+                      ) : null}
+                    </>
+                  ) : (
+                    <p className="mt-1.5">
+                      VieTure sẽ liên hệ qua điện thoại để gửi thông tin chuyển khoản.
+                    </p>
+                  )}
+                </div>
+              ) : null}
             </div>
 
             <div className="px-6 pb-8 pt-6 sm:px-10">
+              <Link
+                href={`/tra-cuu-don?id=${encodeURIComponent(confirmation.orderId)}`}
+                className="mb-3 inline-flex h-11 w-full items-center justify-center rounded-full border border-burgundy/20 text-[11px] font-semibold uppercase tracking-[0.16em] text-burgundy transition-colors hover:bg-burgundy hover:text-ivory"
+              >
+                Tra cứu đơn hàng
+              </Link>
               <button
                 type="button"
                 onClick={onClose}
@@ -703,13 +803,89 @@ export function OrderDialog({
                   />
                 </FieldShell>
 
-                <div className="flex items-center justify-between gap-4 border-t border-beige pt-4">
-                  <span className="text-sm text-ink/60">
-                    Tạm tính ({form.quantity} phần quà)
-                  </span>
-                  <span className="font-display text-xl text-burgundy">
-                    {formatVnd(estimatedTotal)}
-                  </span>
+                <FieldShell
+                  id="order-couponCode"
+                  label="Mã giảm giá"
+                  hint="Không bắt buộc"
+                  error={errors.couponCode ?? (!couponResolution.ok && form.couponCode.trim() ? couponResolution.message : undefined)}
+                >
+                  <input
+                    id="order-couponCode"
+                    name="couponCode"
+                    value={form.couponCode}
+                    onChange={(event) =>
+                      updateField("couponCode", event.target.value.toUpperCase())
+                    }
+                    placeholder="TET2027"
+                    maxLength={30}
+                    className={fieldClass(hasErrors("couponCode") || (!couponResolution.ok && form.couponCode.trim().length > 0))}
+                  />
+                  {couponResolution.ok && couponResolution.coupon && pricing.discount > 0 ? (
+                    <p className="mt-1.5 text-xs text-[#4d6a3a]">
+                      Đã áp dụng mã {couponResolution.coupon.code}: giảm {formatVnd(pricing.discount)}
+                    </p>
+                  ) : null}
+                </FieldShell>
+
+                <fieldset>
+                  <legend className="mb-1.5 text-[12.5px] font-medium text-ink/80">
+                    Phương thức thanh toán
+                  </legend>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {([
+                      ["cod", "Thanh toán khi nhận hàng"],
+                      ["transfer", "Chuyển khoản ngân hàng"],
+                    ] as const).map(([value, label]) => (
+                      <label
+                        key={value}
+                        className={`flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-sm transition-colors ${
+                          form.paymentMethod === value
+                            ? "border-gold bg-gold/10 text-burgundy"
+                            : "border-beige bg-white/75 text-ink/70"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="paymentMethod"
+                          value={value}
+                          checked={form.paymentMethod === value}
+                          onChange={() => updateField("paymentMethod", value)}
+                          className="h-4 w-4 accent-burgundy"
+                        />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <div className="space-y-2 border-t border-beige pt-4 text-sm">
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="text-ink/60">
+                      Tạm tính ({form.quantity} phần quà)
+                    </span>
+                    <span className="text-ink">{formatVnd(pricing.subtotal)}</span>
+                  </div>
+                  {pricing.discount > 0 ? (
+                    <div className="flex items-center justify-between gap-4 text-[#4d6a3a]">
+                      <span>Giảm giá ({couponResolution.ok ? couponResolution.coupon?.code : form.couponCode})</span>
+                      <span>-{formatVnd(pricing.discount)}</span>
+                    </div>
+                  ) : null}
+                  <div className="flex items-center justify-between gap-4">
+                    <span className="text-ink/60">Phí giao hàng</span>
+                    <span className="text-ink">
+                      {pricing.shippingFee === 0 ? "Miễn phí" : formatVnd(pricing.shippingFee)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-4 border-t border-beige pt-3">
+                    <span className="font-medium text-burgundy">Tổng thanh toán</span>
+                    <span className="font-display text-xl text-burgundy">
+                      {formatVnd(estimatedTotal)}
+                    </span>
+                  </div>
+                  <p className="text-[11px] leading-relaxed text-ink/45">
+                    Miễn phí giao hàng cho đơn từ 2.000.000₫ · phí giao hàng 30.000₫.
+                  </p>
                 </div>
               </div>
 

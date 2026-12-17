@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import {
   AnimatePresence,
   motion,
@@ -17,6 +18,9 @@ import { siteConfig } from "@/data/site";
 const EASE_OUT: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export function Header() {
+  const pathname = usePathname();
+  const homeHref = (href: string) =>
+    href.startsWith("#") && pathname !== "/" ? `/${href}` : href;
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const reduceMotion = useReducedMotion();
@@ -105,7 +109,7 @@ export function Header() {
         >
           <div className="mx-auto flex h-16 max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8">
             <a
-              href="#top"
+              href={pathname === "/" ? "#top" : "/"}
               aria-label="VieTure — về đầu trang"
               className="rounded-full"
             >
@@ -117,7 +121,7 @@ export function Header() {
                 {siteConfig.nav.map((item) => (
                   <li key={item.href}>
                     <a
-                      href={item.href}
+                      href={homeHref(item.href)}
                       className="group relative inline-block py-2 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-ink/70 transition-colors hover:text-burgundy"
                     >
                       {item.label}
@@ -188,7 +192,7 @@ export function Header() {
                 {siteConfig.nav.map((item, index) => (
                   <li key={item.href}>
                     <a
-                      href={item.href}
+                      href={homeHref(item.href)}
                       onClick={() => setMenuOpen(false)}
                       className="group flex items-baseline justify-between gap-4 py-5"
                     >

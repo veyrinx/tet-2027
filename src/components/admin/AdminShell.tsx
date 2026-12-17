@@ -4,6 +4,7 @@ import { ExternalLink, LogOut } from "lucide-react";
 import { logoutAction } from "@/app/admin/actions";
 import { AdminNav } from "@/components/admin/AdminNav";
 import { Blossom } from "@/components/ui/Blossom";
+import { ADMIN_ROLE_LABELS, type AdminRole } from "@/lib/store/types";
 
 function DataModeBadge({ mock }: { mock: boolean }) {
   if (mock) {
@@ -29,9 +30,13 @@ function DataModeBadge({ mock }: { mock: boolean }) {
 export function AdminShell({
   children,
   mock,
+  username,
+  role,
 }: {
   children: ReactNode;
   mock: boolean;
+  username: string;
+  role: AdminRole;
 }) {
   return (
     <div className="min-h-svh bg-cream text-ink lg:flex">
@@ -55,10 +60,18 @@ export function AdminShell({
             <DataModeBadge mock={mock} />
           </div>
 
-          <AdminNav />
+          <AdminNav role={role} />
         </div>
 
         <div className="mt-8 space-y-2 border-t border-gold/15 pt-5 text-sm">
+          <div className="px-4 pb-3">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-gold-light/60">
+              {ADMIN_ROLE_LABELS[role]}
+            </p>
+            <p className="mt-1 truncate text-sm font-medium text-ivory">
+              {username}
+            </p>
+          </div>
           <a
             href="/"
             target="_blank"
@@ -121,7 +134,7 @@ export function AdminShell({
               </form>
             </div>
           </div>
-          <AdminNav variant="horizontal" />
+          <AdminNav variant="horizontal" role={role} />
         </header>
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-8 sm:px-8 sm:py-10">

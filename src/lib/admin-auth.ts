@@ -5,26 +5,37 @@ import {
   ADMIN_COOKIE_NAME,
   ADMIN_SESSION_MAX_AGE_SECONDS,
   createSessionToken,
-  verifySessionToken,
+  readSessionToken,
+  type AdminSession,
 } from "@/lib/admin-session";
+import type { AdminRole } from "@/lib/store/types";
+
+export async function getAdminSession(): Promise<AdminSession | null> {
+  const token = (await cookies()).get(ADMIN_COOKIE_NAME)?.value;
+  if (!token) {
+    return null;
+  }
+  return readSessionToken(token, Date.now());
+}
 
 export async function isAdminAuthenticated(): Promise<boolean> {
   await io();
-  const token = (await cookies()).get(ADMIN_COOKIE_NAME)?.value;
-  if (!token) {
-    return false;
-  }
-  return verifySessionToken(token, Date.now());
+  return (await getAdminSession()) !== null;
 }
 
-export async function requireAdminPage(): Promise<void> {
-  if (!(await isAdminAuthenticated())) {
+export async function requireAdminPage(): Promise<AdminSession> {
+  await io();
+  const session = await getAdminSession();
+  if (!session) {
     redirect("/admin/login");
   }
+  return session;
 }
 
-export async function startAdminSession(): Promise<void> {
-  const token = await createSessionToken();
+export async function startAdminSession(
+  session: { username?: string; role?: AdminRole } = {},
+): Promise<void> {
+  const token = await createSessionToken(Date.now(), session);
   if (!token) {
     throw new Error("Chưa cấu hình mật khẩu quản trị.");
   }

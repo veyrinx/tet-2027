@@ -2,14 +2,23 @@ import { promises as fs } from "node:fs";
 import path from "node:path";
 import { mockSeedOrders } from "@/data/mock-orders";
 import { products as seedProducts } from "@/data/site";
-import type { Product, StoredOrder } from "@/lib/store/types";
+import type {
+  AdminAccount,
+  AuditLogEntry,
+  Coupon,
+  Product,
+  StoredOrder,
+} from "@/lib/store/types";
 
 const DATA_DIR = path.join(process.cwd(), "data");
 const DB_FILE = path.join(DATA_DIR, "mock-db.json");
 
-type MockDatabase = {
+export type MockDatabase = {
   products: Product[];
   orders: StoredOrder[];
+  coupons: Coupon[];
+  admins: AdminAccount[];
+  auditLogs: AuditLogEntry[];
 };
 
 type MockGlobal = typeof globalThis & {
@@ -26,6 +35,18 @@ function createSeedDatabase(): MockDatabase {
       customer: { ...order.customer },
       product: { ...order.product },
     })),
+    coupons: [
+      {
+        code: "TET2027",
+        description: "Giảm 10% cho đơn hàng từ 2.000.000₫",
+        discountType: "percent",
+        discountValue: 10,
+        minSubtotal: 2_000_000,
+        active: true,
+      },
+    ],
+    admins: [],
+    auditLogs: [],
   };
 }
 
@@ -48,7 +69,30 @@ function parseDatabase(raw: string): MockDatabase {
   ) {
     throw new Error("Tệp dữ liệu ảo không đúng định dạng.");
   }
-  return parsed as MockDatabase;
+  const db = parsed as Partial<MockDatabase> & Pick<MockDatabase, "products" | "orders">;
+  return {
+    products: db.products,
+    orders: db.orders.map((order) => {
+      const subtotal =
+        typeof order.subtotal === "number"
+          ? order.subtotal
+          : order.product.unitPrice * order.quantity;
+      const discount = typeof order.discount === "number" ? order.discount : 0;
+      const shippingFee =
+        typeof order.shippingFee === "number" ? order.shippingFee : 0;
+      return {
+        ...order,
+        subtotal,
+        discount,
+        shippingFee,
+        couponCode: order.couponCode ?? "",
+        paymentMethod: order.paymentMethod ?? "cod",
+      };
+    }),
+    coupons: Array.isArray(db.coupons) ? db.coupons : createSeedDatabase().coupons,
+    admins: Array.isArray(db.admins) ? db.admins : [],
+    auditLogs: Array.isArray(db.auditLogs) ? db.auditLogs : [],
+  };
 }
 
 async function writeDatabase(db: MockDatabase): Promise<void> {

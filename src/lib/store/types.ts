@@ -29,6 +29,13 @@ export type Product = {
   sortOrder: number;
 };
 
+export type PaymentMethod = "cod" | "transfer";
+
+export const PAYMENT_METHOD_LABELS: Record<PaymentMethod, string> = {
+  cod: "Thanh toán khi nhận hàng (COD)",
+  transfer: "Chuyển khoản ngân hàng",
+};
+
 export type StoredOrder = {
   id: string;
   createdAt: string;
@@ -43,7 +50,12 @@ export type StoredOrder = {
     unitPrice: number;
   };
   quantity: number;
+  subtotal: number;
+  discount: number;
+  shippingFee: number;
+  couponCode?: string;
   total: number;
+  paymentMethod: PaymentMethod;
   address: string;
   note: string;
 };
@@ -52,3 +64,44 @@ export type NewOrderInput = Omit<
   StoredOrder,
   "id" | "createdAt" | "status"
 >;
+
+export type CouponDiscountType = "percent" | "fixed";
+
+export type Coupon = {
+  code: string;
+  description: string;
+  discountType: CouponDiscountType;
+  discountValue: number;
+  minSubtotal: number;
+  active: boolean;
+};
+
+export type AdminRole = "owner" | "staff";
+
+export const ADMIN_ROLE_LABELS: Record<AdminRole, string> = {
+  owner: "Chủ sở hữu",
+  staff: "Nhân viên",
+};
+
+export type AdminAccount = {
+  username: string;
+  name: string;
+  role: AdminRole;
+  createdAt: string;
+};
+
+export type AuditLogEntry = {
+  id: string;
+  createdAt: string;
+  actor: string;
+  action: string;
+  target: string;
+  detail: string;
+};
+
+export type BankInfo = {
+  name: string;
+  accountNo: string;
+  accountName: string;
+  bin: string;
+};

@@ -168,7 +168,12 @@ export const mockSeedOrders: StoredOrder[] = seeds.map((seed) => {
       unitPrice: product.price,
     },
     quantity: seed.quantity,
+    subtotal: product.price * seed.quantity,
+    discount: 0,
+    shippingFee: 0,
+    couponCode: "",
     total: product.price * seed.quantity,
+    paymentMethod: "cod",
     address: seed.address,
     note: seed.note,
   };

@@ -5,7 +5,7 @@ import { ArrowLeft, ShieldCheck } from "lucide-react";
 import { LoginForm } from "@/components/admin/LoginForm";
 import { Blossom } from "@/components/ui/Blossom";
 import { isAdminAuthenticated } from "@/lib/admin-auth";
-import { isDefaultDevPassword } from "@/lib/admin-session";
+import { getAdminUsername, isDefaultDevPassword } from "@/lib/admin-session";
 
 export const instant = false;
 
@@ -54,7 +54,10 @@ export default async function AdminLoginPage() {
           </p>
         </div>
 
-        <LoginForm showDefaultHint={isDefaultDevPassword()} />
+        <LoginForm
+          showDefaultHint={isDefaultDevPassword()}
+          defaultUsername={getAdminUsername()}
+        />
 
         <div className="mt-6 border-t border-beige pt-5 text-center">
           <Link

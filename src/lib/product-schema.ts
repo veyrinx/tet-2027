@@ -80,8 +80,8 @@ export const productSchema = z
       .min(1, "Vui lòng nhập đường dẫn ảnh.")
       .max(300, "Đường dẫn ảnh tối đa 300 ký tự.")
       .regex(
-        /^\/(?!\/).+/,
-        "Đường dẫn ảnh phải bắt đầu bằng / (ví dụ: /images/ten-anh.jpg).",
+        /^(?:\/(?!\/).+|https:\/\/.+)$/,
+        "Đường dẫn ảnh phải bắt đầu bằng / hoặc https:// (ví dụ: /images/ten-anh.jpg).",
       ),
     imageAlt: z
       .string()

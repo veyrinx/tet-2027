@@ -3,6 +3,7 @@ import { Manrope, Playfair_Display } from "next/font/google";
 import localFont from "next/font/local";
 import "./globals.css";
 import { siteConfig } from "@/data/site";
+import { Analytics } from "@/components/analytics/Analytics";
 
 const playfair = Playfair_Display({
   variable: "--font-playfair",
@@ -28,7 +29,7 @@ const manrope = Manrope({
 });
 
 const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://tet2027.vieture.vn";
+  process.env.NEXT_PUBLIC_SITE_URL ?? "https://tet.vieturestudio.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -76,7 +77,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="vi"
       className={`${thuPhap.variable} ${playfair.variable} ${manrope.variable}`}
     >
-      <body className="bg-ivory font-sans text-ink antialiased">{children}</body>
+      <body className="bg-ivory font-sans text-ink antialiased">
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

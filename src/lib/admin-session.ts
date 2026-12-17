@@ -1,8 +1,16 @@
+import type { AdminRole } from "@/lib/store/types";
+
 export const ADMIN_COOKIE_NAME = "vt_admin_session";
 export const ADMIN_SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
 
 const DEFAULT_DEV_PASSWORD = "vieture2027";
 const encoder = new TextEncoder();
+
+export type AdminSession = {
+  username: string;
+  role: AdminRole;
+  expires: number;
+};
 
 export function getAdminPassword(): string | null {
   const configured = process.env.ADMIN_PASSWORD?.trim();
@@ -10,6 +18,10 @@ export function getAdminPassword(): string | null {
     return configured;
   }
   return process.env.NODE_ENV === "production" ? null : DEFAULT_DEV_PASSWORD;
+}
+
+export function getAdminUsername(): string {
+  return process.env.ADMIN_USERNAME?.trim().toLowerCase() || "admin";
 }
 
 export function isDefaultDevPassword(): boolean {
@@ -77,6 +89,18 @@ function fromBase64Url(value: string): Uint8Array {
   return bytes;
 }
 
+function encodePayload(payload: string): string {
+  return toBase64Url(encoder.encode(payload));
+}
+
+function decodePayload(encoded: string): string | null {
+  try {
+    return new TextDecoder().decode(fromBase64Url(encoded));
+  } catch {
+    return null;
+  }
+}
+
 async function getHmacKey(secret: string): Promise<CryptoKey> {
   return crypto.subtle.importKey(
     "raw",
@@ -87,59 +111,103 @@ async function getHmacKey(secret: string): Promise<CryptoKey> {
   );
 }
 
-function sessionPayload(expires: string): string {
-  return `admin:${expires}`;
-}
-
 export async function createSessionToken(
   now: number = Date.now(),
+  session: { username?: string; role?: AdminRole } = {},
 ): Promise<string | null> {
   const secret = getSessionSecret();
   if (!secret) {
     return null;
   }
   const expires = String(now + ADMIN_SESSION_MAX_AGE_SECONDS * 1000);
+  const username = (session.username ?? getAdminUsername()).toLowerCase();
+  const role: AdminRole = session.role ?? "owner";
+  const payload = encodePayload(`v2|${encodePayload(username)}|${role}|${expires}`);
   const key = await getHmacKey(secret);
   const signature = await crypto.subtle.sign(
     "HMAC",
     key,
-    encoder.encode(sessionPayload(expires)),
+    encoder.encode(payload),
   );
-  return `${expires}.${toBase64Url(new Uint8Array(signature))}`;
+  return `${payload}.${toBase64Url(new Uint8Array(signature))}`;
+}
+
+export async function readSessionToken(
+  token: string,
+  now: number = Date.now(),
+): Promise<AdminSession | null> {
+  const secret = getSessionSecret();
+  if (!secret) {
+    return null;
+  }
+
+  const parts = token.split(".");
+  if (parts.length !== 2) {
+    return null;
+  }
+  const [first, signatureRaw] = parts;
+
+  let signature: Uint8Array;
+  try {
+    signature = fromBase64Url(signatureRaw);
+  } catch {
+    return null;
+  }
+
+  const key = await getHmacKey(secret);
+
+  const legacyExpires = Number(first);
+  const decoded = Number.isFinite(legacyExpires)
+    ? null
+    : decodePayload(first);
+
+  const payloadBytes = decoded
+    ? encoder.encode(decoded)
+    : encoder.encode(`admin:${first}`);
+
+  const valid = await crypto.subtle.verify(
+    "HMAC",
+    key,
+    signature as unknown as BufferSource,
+    payloadBytes,
+  );
+  if (!valid) {
+    return null;
+  }
+
+  if (!decoded) {
+    if (!Number.isFinite(legacyExpires) || legacyExpires <= now) {
+      return null;
+    }
+    return {
+      username: "admin",
+      role: "owner",
+      expires: legacyExpires,
+    };
+  }
+
+  const fields = decoded.split("|");
+  if (fields.length !== 4 || fields[0] !== "v2") {
+    return null;
+  }
+  const username = decodePayload(fields[1]);
+  const role = fields[2];
+  const expires = Number(fields[3]);
+  if (
+    !username ||
+    (role !== "owner" && role !== "staff") ||
+    !Number.isFinite(expires) ||
+    expires <= now
+  ) {
+    return null;
+  }
+
+  return { username, role, expires };
 }
 
 export async function verifySessionToken(
   token: string,
   now: number = Date.now(),
 ): Promise<boolean> {
-  const secret = getSessionSecret();
-  if (!secret) {
-    return false;
-  }
-
-  const parts = token.split(".");
-  if (parts.length !== 2) {
-    return false;
-  }
-
-  const [expiresRaw, signatureRaw] = parts;
-  const expires = Number(expiresRaw);
-  if (!Number.isFinite(expires) || expires <= now) {
-    return false;
-  }
-
-  let signature: Uint8Array;
-  try {
-    signature = fromBase64Url(signatureRaw);
-  } catch {
-    return false;
-  }
-
-  const key = await getHmacKey(secret);
-  return crypto.subtle.verify(
-    "HMAC",
-    key,
-    signature as unknown as BufferSource,
-    encoder.encode(sessionPayload(expiresRaw)),
-  );
+  return (await readSessionToken(token, now)) !== null;
 }

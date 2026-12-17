@@ -9,6 +9,7 @@ import {
   LoaderCircle,
   Save,
   TriangleAlert,
+  Upload,
 } from "lucide-react";
 import { createProductAction, updateProductAction } from "@/app/admin/actions";
 import { initialProductFormState } from "@/lib/admin-action-state";
@@ -97,11 +98,45 @@ export function ProductForm({ mode, product }: ProductFormProps) {
   );
   const [inStock, setInStock] = useState(product?.inStock ?? true);
   const [previewError, setPreviewError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const errors = state.fieldErrors ?? {};
   const trimmedImage = image.trim();
   const showPreview =
-    trimmedImage.startsWith("/") && previewError !== trimmedImage;
+    (trimmedImage.startsWith("/") || trimmedImage.startsWith("https://")) &&
+    previewError !== trimmedImage;
+
+  const handleImageUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) {
+      return;
+    }
+    setUploading(true);
+    setUploadError(null);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const response = await fetch("/api/admin/upload", {
+        method: "POST",
+        body,
+      });
+      const data = (await response.json().catch(() => null)) as
+        | { ok?: boolean; url?: string; error?: string }
+        | null;
+      if (!response.ok || !data?.ok || !data.url) {
+        setUploadError(data?.error ?? "Không thể tải ảnh lên.");
+        return;
+      }
+      setImage(data.url);
+      setPreviewError(null);
+    } catch {
+      setUploadError("Không thể kết nối đến máy chủ để tải ảnh.");
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const handleNameChange = (value: string) => {
     setName(value);
@@ -357,7 +392,7 @@ export function ProductForm({ mode, product }: ProductFormProps) {
               id="product-image"
               label="Đường dẫn ảnh"
               required
-              hint="Bắt đầu bằng /images/..."
+              hint="Bắt đầu bằng /images/ hoặc https://"
               error={errors.image}
             >
               <input
@@ -375,6 +410,26 @@ export function ProductForm({ mode, product }: ProductFormProps) {
                 }
                 className={fieldClass(Boolean(errors.image))}
               />
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-burgundy/15 bg-white px-3.5 text-[11px] font-semibold uppercase tracking-[0.12em] text-burgundy transition-colors hover:bg-burgundy hover:text-ivory">
+                  {uploading ? (
+                    <LoaderCircle className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  {uploading ? "Đang tải ảnh..." : "Tải ảnh lên"}
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/gif,image/avif"
+                    className="sr-only"
+                    disabled={uploading}
+                    onChange={handleImageUpload}
+                  />
+                </label>
+                {uploadError ? (
+                  <span className="text-xs text-wine">{uploadError}</span>
+                ) : null}
+              </div>
             </FieldShell>
 
             <FieldShell

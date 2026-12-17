@@ -2,20 +2,33 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Package, ReceiptText } from "lucide-react";
+import {
+  LayoutDashboard,
+  Package,
+  ReceiptText,
+  ScrollText,
+  TicketPercent,
+  Users,
+} from "lucide-react";
 
 const items = [
-  { href: "/admin", label: "Tổng quan", icon: LayoutDashboard },
-  { href: "/admin/san-pham", label: "Sản phẩm", icon: Package },
-  { href: "/admin/don-hang", label: "Đơn hàng", icon: ReceiptText },
+  { href: "/admin", label: "Tổng quan", icon: LayoutDashboard, ownerOnly: false },
+  { href: "/admin/san-pham", label: "Sản phẩm", icon: Package, ownerOnly: false },
+  { href: "/admin/don-hang", label: "Đơn hàng", icon: ReceiptText, ownerOnly: false },
+  { href: "/admin/ma-giam-gia", label: "Mã giảm giá", icon: TicketPercent, ownerOnly: true },
+  { href: "/admin/nhat-ky", label: "Nhật ký", icon: ScrollText, ownerOnly: false },
+  { href: "/admin/tai-khoan", label: "Tài khoản", icon: Users, ownerOnly: true },
 ];
 
 export function AdminNav({
   variant = "vertical",
+  role = "staff",
 }: {
   variant?: "vertical" | "horizontal";
+  role?: "owner" | "staff";
 }) {
   const pathname = usePathname();
+  const visibleItems = items.filter((item) => !item.ownerOnly || role === "owner");
 
   const isActive = (href: string) =>
     href === "/admin"
@@ -28,7 +41,7 @@ export function AdminNav({
         aria-label="Điều hướng quản trị"
         className="flex gap-1.5 overflow-x-auto px-4 pb-3"
       >
-        {items.map((item) => {
+        {visibleItems.map((item) => {
           const active = isActive(item.href);
           const Icon = item.icon;
           return (
@@ -53,7 +66,7 @@ export function AdminNav({
 
   return (
     <nav aria-label="Điều hướng quản trị" className="mt-8 space-y-1.5">
-      {items.map((item) => {
+      {visibleItems.map((item) => {
         const active = isActive(item.href);
         const Icon = item.icon;
         return (

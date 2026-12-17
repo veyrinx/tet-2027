@@ -4,7 +4,7 @@ import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import { OrderStatusBadge } from "@/components/admin/OrderStatusBadge";
 import { OrderStatusControl } from "@/components/admin/OrderStatusControl";
 import { formatDateTime, formatVnd } from "@/lib/format";
-import type { StoredOrder } from "@/lib/store/types";
+import { PAYMENT_METHOD_LABELS, type StoredOrder } from "@/lib/store/types";
 
 export function OrderCard({ order }: { order: StoredOrder }) {
   return (
@@ -76,12 +76,33 @@ export function OrderCard({ order }: { order: StoredOrder }) {
           <p className="mt-1 text-[13px] text-ink/60">
             {order.quantity} × {formatVnd(order.product.unitPrice)}
           </p>
-          <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-beige pt-3">
-            <span className="text-xs text-ink/55">Tổng tiền</span>
-            <span className="font-display text-xl text-burgundy">
-              {formatVnd(order.total)}
-            </span>
-          </div>
+          <dl className="mt-3 space-y-1.5 border-t border-beige pt-3 text-xs text-ink/60">
+            <div className="flex justify-between gap-3">
+              <dt>Tạm tính</dt>
+              <dd>{formatVnd(order.subtotal)}</dd>
+            </div>
+            {order.discount > 0 ? (
+              <div className="flex justify-between gap-3 text-[#4d6a3a]">
+                <dt>Giảm giá{order.couponCode ? ` (${order.couponCode})` : ""}</dt>
+                <dd>-{formatVnd(order.discount)}</dd>
+              </div>
+            ) : null}
+            {order.shippingFee > 0 ? (
+              <div className="flex justify-between gap-3">
+                <dt>Phí giao hàng</dt>
+                <dd>{formatVnd(order.shippingFee)}</dd>
+              </div>
+            ) : null}
+            <div className="flex items-baseline justify-between gap-3 border-t border-beige pt-2">
+              <dt className="text-xs text-ink/55">Tổng tiền</dt>
+              <dd className="font-display text-xl text-burgundy">
+                {formatVnd(order.total)}
+              </dd>
+            </div>
+          </dl>
+          <p className="mt-2 text-[11px] text-ink/45">
+            {PAYMENT_METHOD_LABELS[order.paymentMethod]}
+          </p>
         </div>
       </div>
 

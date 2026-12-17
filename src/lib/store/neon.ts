@@ -68,10 +68,71 @@ async function initialize(sql: NeonSql): Promise<void> {
       product_name text NOT NULL,
       unit_price integer NOT NULL,
       quantity integer NOT NULL CHECK (quantity > 0),
+      subtotal integer NOT NULL DEFAULT 0,
+      discount integer NOT NULL DEFAULT 0,
+      shipping_fee integer NOT NULL DEFAULT 0,
+      coupon_code text NOT NULL DEFAULT '',
+      payment_method text NOT NULL DEFAULT 'cod',
       total integer NOT NULL,
       address text NOT NULL,
       note text NOT NULL DEFAULT ''
     )
+  `;
+
+  await sql`
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS subtotal integer NOT NULL DEFAULT 0
+  `;
+  await sql`
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS discount integer NOT NULL DEFAULT 0
+  `;
+  await sql`
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS shipping_fee integer NOT NULL DEFAULT 0
+  `;
+  await sql`
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS coupon_code text NOT NULL DEFAULT ''
+  `;
+  await sql`
+    ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_method text NOT NULL DEFAULT 'cod'
+  `;
+  await sql`
+    UPDATE orders SET subtotal = total WHERE subtotal = 0 AND total > 0
+  `;
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS coupons (
+      code text PRIMARY KEY,
+      description text NOT NULL DEFAULT '',
+      discount_type text NOT NULL CHECK (discount_type IN ('percent', 'fixed')),
+      discount_value integer NOT NULL CHECK (discount_value > 0),
+      min_subtotal integer NOT NULL DEFAULT 0 CHECK (min_subtotal >= 0),
+      active boolean NOT NULL DEFAULT true,
+      created_at timestamptz NOT NULL DEFAULT now()
+    )
+  `;
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS admins (
+      username text PRIMARY KEY,
+      name text NOT NULL,
+      password_hash text NOT NULL,
+      role text NOT NULL DEFAULT 'staff' CHECK (role IN ('owner', 'staff')),
+      created_at timestamptz NOT NULL DEFAULT now()
+    )
+  `;
+
+  await sql`
+    CREATE TABLE IF NOT EXISTS audit_logs (
+      id text PRIMARY KEY,
+      created_at timestamptz NOT NULL DEFAULT now(),
+      actor text NOT NULL,
+      action text NOT NULL,
+      target text NOT NULL DEFAULT '',
+      detail text NOT NULL DEFAULT ''
+    )
+  `;
+  await sql`
+    CREATE INDEX IF NOT EXISTS audit_logs_created_at_idx
+    ON audit_logs (created_at DESC)
   `;
 
   await sql`
@@ -136,6 +197,25 @@ async function initialize(sql: NeonSql): Promise<void> {
     }
   }
 
+  const couponCountRows = await sql`
+    SELECT count(*)::int AS count FROM coupons
+  `;
+  const couponCount = Number(
+    (couponCountRows[0] as { count?: number } | undefined)?.count ?? 0,
+  );
+  if (couponCount === 0) {
+    await sql`
+      INSERT INTO coupons (
+        code, description, discount_type, discount_value, min_subtotal, active
+      )
+      VALUES (
+        'TET2027', 'Giảm 10% cho đơn hàng từ 2.000.000₫',
+        'percent', 10, 2000000, true
+      )
+      ON CONFLICT (code) DO NOTHING
+    `;
+  }
+
   if (process.env.SEED_FAKE_ORDERS !== "false") {
     const orderCountRows = await sql`
       SELECT count(*)::int AS count FROM orders
@@ -149,14 +229,17 @@ async function initialize(sql: NeonSql): Promise<void> {
         await sql`
           INSERT INTO orders (
             id, created_at, status, customer_name, customer_phone,
-            product_id, product_name, unit_price, quantity, total, address, note
+            product_id, product_name, unit_price, quantity, subtotal,
+            discount, shipping_fee, coupon_code, payment_method,
+            total, address, note
           )
           VALUES (
             ${order.id}, ${order.createdAt}, ${order.status},
             ${order.customer.fullName}, ${order.customer.phone},
             ${order.product.id}, ${order.product.name},
             ${order.product.unitPrice}, ${order.quantity}, ${order.total},
-            ${order.address}, ${order.note}
+            0, 0, '', 'cod',
+            ${order.total}, ${order.address}, ${order.note}
           )
           ON CONFLICT (id) DO NOTHING
         `;

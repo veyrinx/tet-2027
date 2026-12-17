@@ -10,13 +10,19 @@ Landing page giới thiệu và nhận đặt hàng bộ sưu tập quà Tết 2
 - **Tối ưu chuyển đổi trên mobile:** thanh CTA nổi (pill) bám đáy màn hình sau khi cuộn khỏi Hero, tự ẩn khi tới cuối trang; bo góc đồng bộ (pill cho nút, card/ảnh bo mềm) trên toàn bộ giao diện.
 - **Đặt hàng thật (không phải nút giả):** mọi CTA mở biểu mẫu đặt hàng; dữ liệu được kiểm tra và lưu phía server qua `POST /api/orders`, trả mã đơn và hiển thị màn hình xác nhận.
 - **Biểu mẫu chuyên nghiệp:** validate hai lớp (client + server) bằng cùng một schema Zod, thông báo lỗi tiếng Việt theo từng trường, focus vào trường lỗi đầu tiên, chống gửi trùng, timeout 15 giây, trạng thái đang gửi, honeypot và rate limiting.
-- **Khu vực quản trị `/admin`:** đăng nhập bằng mật khẩu, dashboard thống kê, CRUD sản phẩm (tạo/sửa/xoá, bật/tắt trạng thái đang bán, xem trước ảnh), danh sách đơn hàng với cập nhật trạng thái và xoá đơn. Thay đổi sản phẩm phản ánh ngay ra trang chủ và biểu mẫu đặt hàng.
+- **Khu vực quản trị `/admin`:** đăng nhập bằng tài khoản (vai trò `owner` / `staff`), dashboard thống kê, CRUD sản phẩm (tạo/sửa/xoá, bật/tắt trạng thái đang bán, xem trước ảnh, tải ảnh lên Vercel Blob), danh sách đơn hàng với cập nhật trạng thái, xoá đơn và xuất CSV, trang mã giảm giá, nhật ký thao tác (audit log) và quản lý tài khoản quản trị. Thay đổi sản phẩm phản ánh ngay ra trang chủ và biểu mẫu đặt hàng.
+- **Giảm giá & thanh toán:** mã giảm giá (phần trăm / số tiền cố định, điều kiện đơn tối thiểu, bật/tắt trong admin; seed sẵn `TET2027` giảm 10% cho đơn từ 2.000.000₫), phí giao hàng 30.000₫ và miễn phí từ 2.000.000₫, thanh toán COD hoặc chuyển khoản kèm mã VietQR và cú pháp nội dung chuyển khoản.
+- **Tra cứu đơn hàng:** trang `/tra-cuu-don` cho khách tra cứu bằng mã đơn + số điện thoại (rate limit), hiển thị trạng thái và chi tiết thanh toán; API `GET /api/orders/lookup`.
+- **Thông báo đơn mới:** gửi Telegram (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`) và/hoặc webhook JSON (`ORDER_WEBHOOK_URL`) khi có đơn mới (không chặn phản hồi nếu lỗi).
+- **Trang chính sách:** `/chinh-sach-giao-hang`, `/chinh-sach-bao-mat`, `/dieu-khoan`; liên kết ở footer.
+- **SEO nâng cao:** JSON-LD (Organization, Product/ItemList, FAQPage), `sitemap.xml`, `robots.txt` (chặn `/admin`, `/api`), metadata canonical cho từng trang.
+- **Vận hành & bảo mật:** security headers trong `next.config.ts` (nosniff, frame, referrer, permissions, HSTS), analytics tuỳ chọn (GA4 / Plausible), bộ test Vitest cho pricing, coupon, schema đơn hàng và CSV.
 - **Hai chế độ dữ liệu:** có `DATABASE_URL` → lưu trên **Neon PostgreSQL** (tự tạo bảng và seed dữ liệu mẫu); không có `DATABASE_URL` → dùng **dữ liệu ảo** trong `data/mock-db.json` (tự sinh từ `src/data/site.ts` + `src/data/mock-orders.ts`), tiện cho việc test cục bộ.
 - **Thiết kế có bản sắc:** hệ thống màu/spacing nhất quán; hoa mai & hoa đào vẽ SVG (cánh hoa, nhị, nụ) kết hợp cành hoa nét mảnh `FloralSpray` ở các mảng nền, lớp cánh hoa rơi có gradient và xoay lật 3D, hiệu ứng hoa trôi lên/xuống kết hợp parallax theo cuộn trang; bố cục phi đối xứng, ảnh chụp Tết Việt Nam, micro-interaction mượt mà bằng Motion.
 - **Typography Tết Việt:** tiêu đề lớn dùng font thư pháp Việt `UTM ThuPhap Thien An` (Unicode, đủ dấu, lưu cục bộ tại `src/app/fonts/`); tiêu đề phụ, trích dẫn và nhấn in nghiêng dùng `Playfair Display`; nội dung, menu và nút bấm dùng `Manrope`. `Playfair Display` và `Manrope` tải qua `next/font/google` với subset `vietnamese`; `UTM ThuPhap Thien An` nạp bằng `next/font/local`.
 - **Responsive thực sự:** bố cục riêng cho mobile/tablet/desktop, menu mobile toàn màn hình, biểu mẫu dạng bottom-sheet trên mobile; khu vực admin có sidebar trên desktop và thanh điều hướng gọn trên mobile.
 - **Accessibility:** skip link, focus-visible rõ ràng, focus trap + Esc trong dialog, `aria-*`, hỗ trợ `prefers-reduced-motion`, fallback `<noscript>` cho nội dung reveal.
-- **SEO & chia sẻ:** metadata đầy đủ, canonical, Open Graph (`vi_VN`), Twitter Card, ảnh OG 1200×630, favicon SVG; khu vực admin được đặt `noindex`.
+- **SEO & chia sẻ:** metadata đầy đủ, canonical, Open Graph (`vi_VN`), Twitter Card, ảnh OG 1200×630, favicon SVG, JSON-LD, sitemap, robots; khu vực admin được đặt `noindex`.
 - **Ảnh local:** toàn bộ ảnh nằm trong `public/images/`, dùng `next/image` tối ưu kích thước và định dạng.
 
 ## Công nghệ
@@ -54,6 +60,7 @@ npm start          # hoặc: npm start -- -p 3100
 Kiểm tra chất lượng:
 
 ```bash
+npm test           # Vitest (pricing, coupon, schema, CSV)
 npx next typegen   # sinh lại type route khi thêm/xoá route
 npx tsc --noEmit   # typecheck
 npm run lint       # ESLint
@@ -66,11 +73,18 @@ Sao chép `.env.example` thành `.env.local` rồi điền giá trị thật (`.
 
 | Biến | Mặc định | Ý nghĩa |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | `https://tet2027.vieture.vn` | URL gốc dùng cho `metadataBase`, canonical và Open Graph |
+| `NEXT_PUBLIC_SITE_URL` | `https://tet.vieturestudio.com` | URL gốc dùng cho `metadataBase`, canonical, sitemap và Open Graph |
 | `DATABASE_URL` | (trống) | Chuỗi kết nối PostgreSQL (Neon). Có giá trị → chế độ Neon; trống → chế độ dữ liệu ảo |
+| `ADMIN_USERNAME` | `admin` | Tên đăng nhập của tài khoản owner mặc định từ biến môi trường |
 | `ADMIN_PASSWORD` | (bắt buộc ở production; dev: `vieture2027`) | Mật khẩu đăng nhập `/admin` |
 | `ADMIN_SESSION_SECRET` | dùng `ADMIN_PASSWORD` | Bí mật ký cookie phiên admin (nên đặt riêng khi production) |
 | `SEED_FAKE_ORDERS` | `true` | Đặt `false` để không tự seed đơn hàng ảo khi bảng `orders` đang trống |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | (trống) | Gửi thông báo đơn mới qua Telegram bot (tuỳ chọn) |
+| `ORDER_WEBHOOK_URL` | (trống) | POST JSON đơn mới tới webhook tuỳ chỉnh (tuỳ chọn) |
+| `BLOB_READ_WRITE_TOKEN` | (trống) | Token Vercel Blob để upload ảnh sản phẩm; thiếu thì vẫn nhập URL ảnh thủ công |
+| `BANK_NAME`, `BANK_ACCOUNT_NO`, `BANK_ACCOUNT_NAME`, `BANK_BIN` | (trống) | Thông tin chuyển khoản và mã VietQR ở bước xác nhận đơn |
+| `NEXT_PUBLIC_GA_ID` | (trống) | Google Analytics 4 Measurement ID |
+| `NEXT_PUBLIC_PLAUSIBLE_DOMAIN` | (trống) | Domain Plausible Analytics (tuỳ chọn) |
 
 > Không commit chuỗi kết nối Neon hay mật khẩu thật vào `.env.example` / README.
 
@@ -127,10 +141,19 @@ src/
 
 ### Đăng nhập & phân quyền
 
-- Mật khẩu lấy từ `ADMIN_PASSWORD` (dev chưa đặt → `vieture2027`; production thiếu biến này sẽ từ chối đăng nhập và báo lỗi cấu hình).
-- Phiên lưu trong cookie `vt_admin_session` (`httpOnly`, `sameSite=lax`, `secure` ở production, sống 7 ngày). Giá trị là token `${expires}.${base64url(HMAC_SHA256("admin:" + expires))}`; secret là `ADMIN_SESSION_SECRET` hoặc fallback `ADMIN_PASSWORD`.
-- `src/proxy.ts` kiểm tra token để chuyển hướng sớm; layout `(panel)` và **mọi Server Action** đều xác thực lại phía server.
-- Đăng nhập bị giới hạn 6 lần / 10 phút / IP. So sánh mật khẩu bằng hash SHA-256 constant-time.
+- Tài khoản owner mặc định lấy từ `ADMIN_USERNAME` (mặc định `admin`) + `ADMIN_PASSWORD` (dev chưa đặt → `vieture2027`; production thiếu biến này sẽ từ chối đăng nhập và báo lỗi cấu hình).
+- Có thể tạo thêm tài khoản trong `/admin/tai-khoan` (bảng `admins`, mật khẩu băm scrypt bằng `src/lib/password.ts`). Vai trò: `owner` (toàn quyền) và `staff` (không được xoá sản phẩm/đơn, không quản lý mã giảm giá hay tài khoản).
+- Phiên lưu trong cookie `vt_admin_session` (`httpOnly`, `sameSite=lax`, `secure` ở production, sống 7 ngày). Token v2 dạng `base64url("v2|<username>|<role>|<expires>").<HMAC>`; vẫn chấp nhận token legacy `${expires}.${sig}` như owner. Secret là `ADMIN_SESSION_SECRET` hoặc fallback `ADMIN_PASSWORD`.
+- `src/proxy.ts` kiểm tra token để chuyển hướng sớm; layout `(panel)` và **mọi Server Action** đều xác thực lại phía server và ghi audit log.
+- Đăng nhập bị giới hạn 6 lần / 10 phút / IP. Mật khẩu DB so sánh constant-time, mật khẩu env băm SHA-256 constant-time.
+
+### Các trang quản trị khác
+
+- `/admin/ma-giam-gia` — danh sách, tạo mới, bật/tắt, xoá mã giảm giá (owner).
+- `/admin/nhat-ky` — audit log các thao tác quản trị (đăng nhập, sản phẩm, đơn hàng, mã giảm giá, tài khoản).
+- `/admin/tai-khoan` — quản lý tài khoản quản trị và vai trò (owner).
+- `/admin/don-hang` — có nút **Xuất CSV** (`GET /api/admin/orders/export`, yêu cầu phiên admin).
+- Upload ảnh sản phẩm qua `POST /api/admin/upload` (Vercel Blob, tối đa 5MB, JPG/PNG/WEBP/GIF/AVIF); ảnh `https://` cũng được chấp nhận trong trường `image`.
 
 ### Sản phẩm
 

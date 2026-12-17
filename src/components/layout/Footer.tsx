@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { ChevronDown, Mail, Phone } from "lucide-react";
 import { Logo } from "@/components/ui/Logo";
 import { siteConfig } from "@/data/site";
@@ -25,13 +26,13 @@ export function Footer() {
       <div className="mx-auto max-w-[1320px] px-5 pt-16 sm:px-8">
         <div className="grid gap-12 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-4">
-            <a
-              href="#top"
+            <Link
+              href="/#top"
               aria-label="VieTure — về đầu trang"
               className="inline-block rounded-full"
             >
               <Logo />
-            </a>
+            </Link>
             <p className="mt-5 max-w-xs text-sm leading-[1.8] text-ivory/55">
               {footerBlurb}
             </p>
@@ -56,7 +57,7 @@ export function Footer() {
               {nav.map((item) => (
                 <li key={item.href}>
                   <a
-                    href={item.href}
+                    href={item.href.startsWith("#") ? `/${item.href}` : item.href}
                     className="text-ivory/70 transition-colors hover:text-gold-light"
                   >
                     {item.label}
@@ -142,7 +143,22 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-16 flex flex-col gap-3 border-t border-gold/10 pt-6 text-xs text-ivory/40 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-10 flex flex-wrap gap-x-6 gap-y-2 text-[12px] text-ivory/55">
+          <Link href="/tra-cuu-don" className="transition-colors hover:text-gold-light">
+            Tra cứu đơn hàng
+          </Link>
+          <Link href="/chinh-sach-giao-hang" className="transition-colors hover:text-gold-light">
+            Chính sách giao hàng
+          </Link>
+          <Link href="/chinh-sach-bao-mat" className="transition-colors hover:text-gold-light">
+            Chính sách bảo mật
+          </Link>
+          <Link href="/dieu-khoan" className="transition-colors hover:text-gold-light">
+            Điều khoản sử dụng
+          </Link>
+        </div>
+
+        <div className="mt-6 flex flex-col gap-3 border-t border-gold/10 pt-6 text-xs text-ivory/40 sm:flex-row sm:items-center sm:justify-between">
           <p>© 2027 {copyrightHolder}. Bảo lưu mọi quyền.</p>
           <p className="max-w-xl text-[11px] leading-relaxed sm:text-right">
             {sampleNotice}

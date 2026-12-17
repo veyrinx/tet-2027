@@ -43,6 +43,17 @@ export const orderSchema = z.object({
     .max(500, "Ghi chú tối đa 500 ký tự.")
     .optional()
     .default(""),
+  couponCode: z
+    .string({ error: "Mã giảm giá không hợp lệ." })
+    .trim()
+    .max(30, "Mã giảm giá tối đa 30 ký tự.")
+    .optional()
+    .default("")
+    .transform((value) => value.toUpperCase()),
+  paymentMethod: z
+    .enum(["cod", "transfer"], { error: "Phương thức thanh toán không hợp lệ." })
+    .optional()
+    .default("cod"),
 });
 
 export type OrderPayload = z.infer<typeof orderSchema>;

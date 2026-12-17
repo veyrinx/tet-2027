@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { OrderDialog } from "@/components/order/OrderDialog";
-import type { Product } from "@/lib/store/types";
+import type { BankInfo, Coupon, Product } from "@/lib/store/types";
 
 type OrderContextValue = {
   openOrder: (productId?: string) => void;
@@ -29,9 +29,13 @@ export function useOrder(): OrderContextValue {
 export function OrderProvider({
   children,
   products,
+  coupons,
+  bank,
 }: {
   children: ReactNode;
   products: Product[];
+  coupons: Coupon[];
+  bank: BankInfo;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const [initialProductId, setInitialProductId] = useState<string | undefined>(
@@ -62,6 +66,8 @@ export function OrderProvider({
           key={session}
           initialProductId={initialProductId}
           products={products}
+          coupons={coupons}
+          bank={bank}
           onClose={closeOrder}
         />
       ) : null}

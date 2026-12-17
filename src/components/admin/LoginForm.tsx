@@ -1,11 +1,17 @@
 "use client";
 
 import { useActionState } from "react";
-import { ArrowRight, LoaderCircle, Lock } from "lucide-react";
+import { ArrowRight, LoaderCircle, Lock, User } from "lucide-react";
 import { loginAction } from "@/app/admin/actions";
 import { initialLoginState } from "@/lib/admin-action-state";
 
-export function LoginForm({ showDefaultHint }: { showDefaultHint: boolean }) {
+export function LoginForm({
+  showDefaultHint,
+  defaultUsername = "admin",
+}: {
+  showDefaultHint: boolean;
+  defaultUsername?: string;
+}) {
   const [state, formAction, pending] = useActionState(
     loginAction,
     initialLoginState,
@@ -21,6 +27,31 @@ export function LoginForm({ showDefaultHint }: { showDefaultHint: boolean }) {
           {state.error}
         </p>
       ) : null}
+
+      <div>
+        <label
+          htmlFor="admin-username"
+          className="mb-1.5 block text-[12.5px] font-medium text-ink/80"
+        >
+          Tên đăng nhập
+        </label>
+        <div className="relative">
+          <User
+            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink/35"
+            aria-hidden="true"
+          />
+          <input
+            id="admin-username"
+            name="username"
+            type="text"
+            autoComplete="username"
+            defaultValue={defaultUsername}
+            required
+            placeholder="admin"
+            className="h-12 w-full rounded-xl border border-beige bg-white/80 pl-10 pr-4 text-[15px] text-ink transition-colors placeholder:text-ink/35 focus:border-gold focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold/25"
+          />
+        </div>
+      </div>
 
       <div>
         <label

@@ -5,13 +5,24 @@ import { MobileCta } from "@/components/order/MobileCta";
 import { OrderProvider } from "@/components/order/OrderProvider";
 import { FallingPetals } from "@/components/ui/FallingPetals";
 import { getProducts } from "@/lib/store/products";
+import { getActiveCoupons } from "@/lib/store/coupons";
+import type { BankInfo } from "@/lib/store/types";
 
 export default async function SiteLayout({
   children,
 }: {
   children: ReactNode;
 }) {
-  const products = await getProducts();
+  const [products, coupons] = await Promise.all([
+    getProducts(),
+    getActiveCoupons(),
+  ]);
+  const bank: BankInfo = {
+    name: process.env.BANK_NAME?.trim() ?? "",
+    accountNo: process.env.BANK_ACCOUNT_NO?.trim() ?? "",
+    accountName: process.env.BANK_ACCOUNT_NAME?.trim() ?? "",
+    bin: process.env.BANK_BIN?.trim() ?? "",
+  };
 
   return (
     <>
@@ -26,7 +37,7 @@ export default async function SiteLayout({
       <noscript>
         <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
       </noscript>
-      <OrderProvider products={products}>
+      <OrderProvider products={products} coupons={coupons} bank={bank}>
         <Header />
         <main id="main">{children}</main>
         <Footer />
