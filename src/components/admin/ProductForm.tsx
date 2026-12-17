@@ -17,11 +17,10 @@ import { slugify } from "@/lib/slug";
 import type { Product } from "@/lib/store/types";
 import { adminHref } from "@/lib/admin-path";
 
-const inputBase =
-  "w-full rounded-xl border bg-white/80 px-3.5 py-2.5 text-[15px] text-ink transition-colors placeholder:text-ink/35 focus:border-gold focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold/25";
+const inputBase = "admin-input text-[15px]";
 
 function fieldClass(hasError: boolean): string {
-  return `${inputBase} ${hasError ? "border-wine/70" : "border-beige"}`;
+  return `${inputBase} ${hasError ? "border-wine/70" : ""}`;
 }
 
 function FieldShell({
@@ -165,7 +164,7 @@ export function ProductForm({ mode, product }: ProductFormProps) {
         </div>
       ) : null}
 
-      <section className="rounded-2xl border border-burgundy/10 bg-ivory p-5 shadow-[0_10px_30px_rgba(74,13,20,0.04)] sm:p-6">
+      <section className="admin-card p-5 sm:p-6">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-gold-deep">
             Phần 01
@@ -276,7 +275,7 @@ export function ProductForm({ mode, product }: ProductFormProps) {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-burgundy/10 bg-ivory p-5 shadow-[0_10px_30px_rgba(74,13,20,0.04)] sm:p-6">
+      <section className="admin-card p-5 sm:p-6">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-gold-deep">
             Phần 02
@@ -378,7 +377,7 @@ export function ProductForm({ mode, product }: ProductFormProps) {
         </label>
       </section>
 
-      <section className="rounded-2xl border border-burgundy/10 bg-ivory p-5 shadow-[0_10px_30px_rgba(74,13,20,0.04)] sm:p-6">
+      <section className="admin-card p-5 sm:p-6">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-gold-deep">
             Phần 03

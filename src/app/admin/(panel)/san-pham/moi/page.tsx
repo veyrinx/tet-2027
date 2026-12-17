@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { ProductForm } from "@/components/admin/ProductForm";
 import { adminHref } from "@/lib/admin-path";
 
@@ -20,18 +21,13 @@ export default function AdminNewProductPage() {
         <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
         Danh sách sản phẩm
       </Link>
-      <header className="mt-4">
-        <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold-deep">
-          Sản phẩm
-        </p>
-        <h1 className="mt-2 font-display text-[clamp(2rem,3.4vw,2.6rem)] leading-tight text-burgundy">
-          Thêm sản phẩm
-        </h1>
-        <p className="mt-2 max-w-lg text-sm leading-relaxed text-ink/60">
-          Sản phẩm mới sẽ xuất hiện ngay trên trang chủ và trong biểu mẫu đặt
-          hàng sau khi lưu.
-        </p>
-      </header>
+      <div className="mt-4">
+        <AdminPageHeader
+          eyebrow="Sản phẩm"
+          title="Thêm sản phẩm"
+          description="Sản phẩm mới sẽ xuất hiện ngay trên trang chủ và trong biểu mẫu đặt hàng sau khi lưu."
+        />
+      </div>
       <ProductForm mode="create" />
     </div>
   );

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { ShieldCheck, Trash2 } from "lucide-react";
 import { deleteAdminAction } from "@/app/admin/actions";
 import { AdminAccountForm } from "@/components/admin/AdminAccountForm";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import { getAdminSession } from "@/lib/admin-auth";
 import { adminHref } from "@/lib/admin-path";
@@ -25,13 +26,11 @@ export default async function AdminAccountsPage({ searchParams }: Props) {
 
   return (
     <div>
-      <header>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold-deep">Hệ thống</p>
-        <h1 className="mt-2 font-display text-[clamp(2rem,3.4vw,2.6rem)] leading-tight text-burgundy">Tài khoản quản trị</h1>
-        <p className="mt-2 text-sm leading-relaxed text-ink/60">
-          Quản lý tài khoản và phân quyền chủ sở hữu / nhân viên.
-        </p>
-      </header>
+      <AdminPageHeader
+        eyebrow="Hệ thống"
+        title="Tài khoản quản trị"
+        description="Quản lý tài khoản và phân quyền chủ sở hữu / nhân viên."
+      />
 
       {query.created ? (
         <div role="status" className="mt-6 rounded-xl border border-[#6d8b57]/35 bg-[#6d8b57]/10 px-4 py-3 text-sm text-[#4d6a3a]">
@@ -70,7 +69,7 @@ export default async function AdminAccountsPage({ searchParams }: Props) {
         </article>
 
         {admins.map((admin) => (
-          <article key={admin.username} className="flex flex-wrap items-start justify-between gap-3 rounded-2xl border border-burgundy/10 bg-ivory p-5 shadow-[0_10px_30px_rgba(74,13,20,0.04)]">
+          <article key={admin.username} className="flex flex-wrap items-start justify-between gap-3 admin-card p-5">
             <div>
               <div className="flex flex-wrap items-center gap-2.5">
                 <h3 className="text-sm font-semibold text-burgundy">{admin.username}</h3>
@@ -86,7 +85,7 @@ export default async function AdminAccountsPage({ searchParams }: Props) {
                 fields={{ username: admin.username }}
                 confirmMessage={`Xoá tài khoản ${admin.username}?`}
                 pendingLabel="Đang xoá..."
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-wine/20 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-wine transition-colors hover:bg-wine hover:text-ivory"
+                className="admin-btn admin-btn-danger h-9 px-3.5 text-[10px] tracking-[0.14em]"
               >
                 <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 Xoá

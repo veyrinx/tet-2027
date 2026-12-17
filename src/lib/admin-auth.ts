@@ -12,6 +12,7 @@ import type { AdminRole } from "@/lib/store/types";
 import { adminHref } from "@/lib/admin-path";
 
 export async function getAdminSession(): Promise<AdminSession | null> {
+  await io();
   const token = (await cookies()).get(ADMIN_COOKIE_NAME)?.value;
   if (!token) {
     return null;

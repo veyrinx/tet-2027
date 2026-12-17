@@ -12,6 +12,7 @@ import {
   deleteProductAction,
   toggleProductStockAction,
 } from "@/app/admin/actions";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import { formatVnd } from "@/lib/format";
 import { listProducts } from "@/lib/store/products";
@@ -44,26 +45,20 @@ export default async function AdminProductsPage({
 
   return (
     <div>
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold-deep">
-            Danh mục
-          </p>
-          <h1 className="mt-2 font-display text-[clamp(2rem,3.4vw,2.6rem)] leading-tight text-burgundy">
-            Sản phẩm
-          </h1>
-          <p className="mt-2 text-sm leading-relaxed text-ink/60">
-            {products.length} sản phẩm · {inStockCount} đang bán
-          </p>
-        </div>
-        <Link
-          href={adminHref("/san-pham/moi")}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-burgundy px-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory transition-colors hover:bg-wine"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Thêm sản phẩm
-        </Link>
-      </header>
+      <AdminPageHeader
+        eyebrow="Danh mục"
+        title="Sản phẩm"
+        description={`${products.length} sản phẩm · ${inStockCount} đang bán`}
+        actions={
+          <Link
+            href={adminHref("/san-pham/moi")}
+            className="admin-btn admin-btn-primary"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Thêm sản phẩm
+          </Link>
+        }
+      />
 
       {notice ? (
         <div
@@ -87,7 +82,7 @@ export default async function AdminProductsPage({
       ) : null}
 
       {products.length === 0 ? (
-        <div className="mt-7 rounded-2xl border border-dashed border-burgundy/20 bg-ivory/60 px-6 py-14 text-center">
+        <div className="admin-card mt-7 border-dashed px-6 py-14 text-center">
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-full border border-gold/40 bg-gold/10 text-gold-deep">
             <Package className="h-6 w-6" aria-hidden="true" />
           </span>
@@ -100,7 +95,7 @@ export default async function AdminProductsPage({
           </p>
           <Link
             href={adminHref("/san-pham/moi")}
-            className="mt-5 inline-flex h-11 items-center gap-2 rounded-full bg-burgundy px-5 text-[11px] font-semibold uppercase tracking-[0.16em] text-ivory transition-colors hover:bg-wine"
+            className="admin-btn admin-btn-primary mt-5"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             Thêm sản phẩm
@@ -110,7 +105,7 @@ export default async function AdminProductsPage({
         <ul className="mt-7 space-y-4">
           {products.map((product) => (
             <li key={product.id}>
-              <article className="flex flex-col gap-4 rounded-2xl border border-burgundy/10 bg-ivory p-4 shadow-[0_10px_30px_rgba(74,13,20,0.04)] sm:flex-row sm:items-center sm:gap-5 sm:p-5">
+              <article className="admin-card flex flex-col gap-4 p-4 transition-shadow duration-300 hover:shadow-[0_26px_50px_-28px_rgba(74,13,20,0.42)] sm:flex-row sm:items-center sm:gap-5 sm:p-5">
                 <div className="relative h-40 w-full shrink-0 overflow-hidden rounded-xl bg-cream sm:h-24 sm:w-28">
                   <Image
                     src={product.image}
@@ -164,10 +159,10 @@ export default async function AdminProductsPage({
                         ? `Đánh dấu ${product.name} tạm hết hàng`
                         : `Mở bán lại ${product.name}`
                     }
-                    className={`inline-flex h-10 items-center justify-center gap-2 rounded-full border px-4 text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors ${
+                    className={`admin-btn h-10 px-4 text-[10px] tracking-[0.14em] ${
                       product.inStock
-                        ? "border-[#6d8b57]/35 bg-[#6d8b57]/10 text-[#4d6a3a] hover:border-[#6d8b57]"
-                        : "border-wine/20 bg-wine/8 text-wine hover:bg-wine hover:text-ivory"
+                        ? "border border-[#6d8b57]/35 bg-[#6d8b57]/10 text-[#4d6a3a] hover:border-[#6d8b57]"
+                        : "admin-btn-danger"
                     }`}
                   >
                     <span
@@ -181,7 +176,7 @@ export default async function AdminProductsPage({
 
                   <Link
                     href={adminHref(`/san-pham/${product.id}`)}
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-burgundy/20 px-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-burgundy transition-colors hover:border-burgundy hover:bg-burgundy/5"
+                    className="admin-btn admin-btn-ghost h-10 px-4 text-[10px] tracking-[0.14em]"
                   >
                     <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                     Sửa
@@ -192,7 +187,7 @@ export default async function AdminProductsPage({
                     fields={{ id: product.id }}
                     confirmMessage={`Xoá sản phẩm "${product.name}"? Hành động này không thể hoàn tác.`}
                     pendingLabel="Đang xoá..."
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-wine/20 px-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-wine transition-colors hover:bg-wine hover:text-ivory"
+                    className="admin-btn admin-btn-danger h-10 px-4 text-[10px] tracking-[0.14em]"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     Xoá

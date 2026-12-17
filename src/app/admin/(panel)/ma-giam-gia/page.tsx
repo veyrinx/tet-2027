@@ -4,6 +4,7 @@ import {
   deleteCouponAction,
   toggleCouponAction,
 } from "@/app/admin/actions";
+import { AdminPageHeader } from "@/components/admin/AdminPageHeader";
 import { ConfirmSubmit } from "@/components/admin/ConfirmSubmit";
 import { CouponForm } from "@/components/admin/CouponForm";
 import { getAdminSession } from "@/lib/admin-auth";
@@ -26,13 +27,11 @@ export default async function AdminCouponsPage({ searchParams }: Props) {
 
   return (
     <div>
-      <header>
-        <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-gold-deep">Bán hàng</p>
-        <h1 className="mt-2 font-display text-[clamp(2rem,3.4vw,2.6rem)] leading-tight text-burgundy">Mã giảm giá</h1>
-        <p className="mt-2 text-sm leading-relaxed text-ink/60">
-          {coupons.length} mã · mã giảm giá được kiểm tra phía server khi đặt hàng.
-        </p>
-      </header>
+      <AdminPageHeader
+        eyebrow="Bán hàng"
+        title="Mã giảm giá"
+        description={`${coupons.length} mã · mã giảm giá được kiểm tra phía server khi đặt hàng.`}
+      />
 
       {query.created ? (
         <div role="status" className="mt-6 rounded-xl border border-[#6d8b57]/35 bg-[#6d8b57]/10 px-4 py-3 text-sm text-[#4d6a3a]">
@@ -55,7 +54,7 @@ export default async function AdminCouponsPage({ searchParams }: Props) {
       </div>
 
       {coupons.length === 0 ? (
-        <div className="mt-6 rounded-2xl border border-dashed border-burgundy/20 bg-ivory/60 px-6 py-14 text-center">
+        <div className="admin-card mt-6 border-dashed px-6 py-14 text-center">
           <span className="mx-auto grid h-14 w-14 place-items-center rounded-full border border-gold/40 bg-gold/10 text-gold-deep">
             <TicketPercent className="h-6 w-6" aria-hidden="true" />
           </span>
@@ -67,7 +66,7 @@ export default async function AdminCouponsPage({ searchParams }: Props) {
       ) : (
         <div className="mt-6 space-y-4">
           {coupons.map((coupon) => (
-            <article key={coupon.code} className="rounded-2xl border border-burgundy/10 bg-ivory p-5 shadow-[0_10px_30px_rgba(74,13,20,0.04)]">
+            <article key={coupon.code} className="admin-card p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex flex-wrap items-center gap-2.5">
@@ -89,7 +88,7 @@ export default async function AdminCouponsPage({ searchParams }: Props) {
                     action={toggleCouponAction}
                     fields={{ code: coupon.code, next: String(!coupon.active) }}
                     pendingLabel="Đang lưu..."
-                    className="inline-flex h-9 items-center rounded-full border border-burgundy/15 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-burgundy transition-colors hover:bg-burgundy hover:text-ivory"
+                    className="admin-btn admin-btn-ghost h-9 px-3.5 text-[10px] tracking-[0.14em]"
                   >
                     {coupon.active ? "Tắt" : "Bật"}
                   </ConfirmSubmit>
@@ -98,7 +97,7 @@ export default async function AdminCouponsPage({ searchParams }: Props) {
                     fields={{ code: coupon.code }}
                     confirmMessage={`Xoá mã ${coupon.code}?`}
                     pendingLabel="Đang xoá..."
-                    className="inline-flex h-9 items-center rounded-full border border-wine/20 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-wine transition-colors hover:bg-wine hover:text-ivory"
+                    className="admin-btn admin-btn-danger h-9 px-3.5 text-[10px] tracking-[0.14em]"
                   >
                     Xoá
                   </ConfirmSubmit>

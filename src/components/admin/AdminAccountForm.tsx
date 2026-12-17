@@ -5,11 +5,10 @@ import { LoaderCircle, UserPlus } from "lucide-react";
 import { createAdminAction } from "@/app/admin/actions";
 import { initialProductFormState } from "@/lib/admin-action-state";
 
-const inputBase =
-  "w-full rounded-xl border bg-white/80 px-3.5 py-2.5 text-sm text-ink transition-colors placeholder:text-ink/35 focus:border-gold focus:bg-white focus:outline-none focus:ring-2 focus:ring-gold/25";
+const inputBase = "admin-input";
 
 function fieldClass(hasError: boolean): string {
-  return `${inputBase} ${hasError ? "border-wine/70" : "border-beige"}`;
+  return `${inputBase} ${hasError ? "border-wine/70" : ""}`;
 }
 
 export function AdminAccountForm() {
@@ -22,7 +21,7 @@ export function AdminAccountForm() {
   return (
     <form
       action={formAction}
-      className="rounded-2xl border border-burgundy/10 bg-ivory p-5 shadow-[0_10px_30px_rgba(74,13,20,0.04)]"
+      className="admin-card p-5"
     >
       {state.error ? (
         <p role="alert" className="mb-4 rounded-xl border border-wine/25 bg-wine/8 px-4 py-3 text-sm text-wine">

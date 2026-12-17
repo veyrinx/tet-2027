@@ -34,7 +34,7 @@ export function OrderStatusControl({
           name="status"
           defaultValue={status}
           disabled={pending}
-          className={`h-10 rounded-full border bg-white/80 px-3.5 pr-8 text-xs font-semibold outline-none transition-colors focus:border-gold focus:ring-2 focus:ring-gold/25 disabled:cursor-wait disabled:opacity-60 ${ORDER_STATUS_STYLES[status]}`}
+          className={`h-10 rounded-full border bg-white/90 px-4 pr-8 text-xs font-semibold shadow-sm outline-none transition-colors focus:border-gold focus:ring-2 focus:ring-gold/25 disabled:cursor-wait disabled:opacity-60 ${ORDER_STATUS_STYLES[status]}`}
         >
           {ORDER_STATUSES.map((value) => (
             <option key={value} value={value}>
@@ -45,7 +45,7 @@ export function OrderStatusControl({
         <button
           type="submit"
           disabled={pending}
-          className="inline-flex h-10 shrink-0 items-center justify-center rounded-full bg-burgundy px-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-ivory transition-colors hover:bg-wine disabled:cursor-wait disabled:opacity-60"
+          className="admin-btn admin-btn-primary h-10 shrink-0 px-4 text-[10px] tracking-[0.14em] disabled:cursor-wait"
         >
           {pending ? "Đang lưu..." : "Cập nhật"}
         </button>
