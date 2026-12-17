@@ -241,3 +241,7 @@ curl -X POST http://localhost:3000/api/orders \
 - **Tương thích dữ liệu cũ:** xác nhận bảng `orders` legacy (cột `customer_full_name`, 5 đơn cũ) được migrate tự động sang `customer_name` và đọc được trong admin.
 - Dữ liệu test (sản phẩm `hop-qua-kiem-thu`, đơn kiểm thử) đã được dọn khỏi DB; Neon còn 4 sản phẩm mẫu và 5 đơn cũ.
 - Kiểm thử API bằng `curl` (từ giai đoạn trước): tạo đơn hợp lệ (`201`), thiếu/sai trường (`400` + `fieldErrors`), JSON hỏng (`400`), sai `Content-Type` (`415`), honeypot (`400`), body quá lớn (`413`), vượt rate limit (`429` + `Retry-After`).
+
+---
+
+© 2027 Veyrinx (Bùi Văn Quân). Bảo lưu mọi quyền.

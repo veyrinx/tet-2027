@@ -169,6 +169,7 @@ export const brandStory = {
 
 export const siteConfig = {
   brand: "VieTure",
+  copyrightHolder: "Veyrinx (Bùi Văn Quân)",
   campaign: "Tết 2027",
   title: "VieTure — Quà Tết 2027 | Trao gửi yêu thương",
   description:

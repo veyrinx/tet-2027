@@ -17,7 +17,7 @@ function FacebookIcon({ className }: { className?: string }) {
 }
 
 export function Footer() {
-  const { contact, shippingPolicy, footerBlurb, sampleNotice, brand, nav } =
+  const { contact, shippingPolicy, footerBlurb, sampleNotice, copyrightHolder, nav } =
     siteConfig;
 
   return (
@@ -143,7 +143,7 @@ export function Footer() {
         </div>
 
         <div className="mt-16 flex flex-col gap-3 border-t border-gold/10 pt-6 text-xs text-ivory/40 sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2027 {brand}. Bảo lưu mọi quyền.</p>
+          <p>© 2027 {copyrightHolder}. Bảo lưu mọi quyền.</p>
           <p className="max-w-xl text-[11px] leading-relaxed sm:text-right">
             {sampleNotice}
           </p>
