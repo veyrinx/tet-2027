@@ -1,0 +1,65 @@
+PROPRIETARY LICENSE / GIẤY PHÉP SỬ DỤNG
+
+Copyright (c) 2027 Veyrinx (Bùi Văn Quân)
+All rights reserved / Bảo lưu mọi quyền.
+
+1. OWNERSHIP / QUYỀN SỞ HỮU
+   This source code, design, documentation and all related materials in this
+   repository ("the Work") are the exclusive property of Veyrinx (Bùi Văn Quân,
+   "the Author"). The Author retains all intellectual property rights.
+
+   Toàn bộ mã nguồn, thiết kế, tài liệu và các tài nguyên liên quan trong kho
+   này ("Tác phẩm") thuộc quyền sở hữu của Veyrinx (Bùi Văn Quân, "Tác giả").
+   Tác giả giữ toàn bộ quyền sở hữu trí tuệ đối với Tác phẩm.
+
+2. PERMITTED USE / PHẠM VI ĐƯỢC PHÉP SỬ DỤNG
+   Subject to these terms, the Author grants the project owner and authorized
+   parties a non-exclusive, non-transferable, revocable right to use, deploy
+   and operate the Work for the purposes of the VieTure website.
+
+   Theo các điều khoản này, Tác giả cấp cho chủ dự án và các bên được uỷ quyền
+   quyền không độc quyền, không chuyển nhượng, có thể thu hồi để sử dụng, triển
+   khai và vận hành Tác phẩm cho mục đích website VieTure.
+
+3. RESTRICTIONS / HẠN CHẾ
+   Except with the Author's prior written permission, you may NOT:
+   - copy, publish, distribute, sublicense, sell or rent the Work;
+   - share the source code with third parties or use it for other projects;
+   - modify, adapt or create derivative works for redistribution;
+   - remove or alter any copyright, author or license notices.
+
+   Trừ khi có sự đồng ý trước bằng văn bản của Tác giả, bạn KHÔNG được:
+   - sao chép, công bố, phân phối, cấp phép lại, bán hoặc cho thuê Tác phẩm;
+   - chia sẻ mã nguồn cho bên thứ ba hoặc dùng cho dự án khác;
+   - sửa đổi, thích nghi hoặc tạo sản phẩm phái sinh để phân phối lại;
+   - xoá hoặc thay đổi thông báo bản quyền, tác giả hoặc giấy phép.
+
+4. THIRD-PARTY ASSETS / TÀI NGUYÊN BÊN THỨ BA
+   Third-party components (libraries, fonts, images and other assets) remain
+   under their respective licenses and terms. Users are responsible for
+   complying with those licenses.
+
+   Các thành phần bên thứ ba (thư viện, phông chữ, hình ảnh và tài nguyên khác)
+   vẫn tuân theo giấy phép và điều khoản riêng của chúng. Người dùng có trách
+   nhiệm tuân thủ các giấy phép đó.
+
+5. NO WARRANTY / KHÔNG BẢO ĐẢM
+   THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHOR BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY ARISING FROM THE
+   USE OF THE WORK.
+
+   TÁC PHẨM ĐƯỢC CUNG CẤP "NGUYÊN TRẠNG", KHÔNG KÈM BẤT KỲ BẢO ĐẢM NÀO.
+   TÁC GIẢ KHÔNG CHỊU TRÁCH NHIỆM VỀ BẤT KỲ THIỆT HẠI NÀO PHÁT SINH TỪ VIỆC
+   SỬ DỤNG TÁC PHẨM.
+
+6. TERMINATION / CHẤM DỨT
+   This permission terminates automatically if you breach any of these terms.
+   Upon termination you must stop using the Work and destroy all copies.
+
+   Quyền sử dụng này tự động chấm dứt nếu bạn vi phạm bất kỳ điều khoản nào.
+   Khi chấm dứt, bạn phải ngừng sử dụng Tác phẩm và xoá toàn bộ bản sao.
+
+For permissions beyond the scope of this license, contact the Author:
+Veyrinx (Bùi Văn Quân).

@@ -242,6 +242,12 @@ curl -X POST http://localhost:3000/api/orders \
 - Dữ liệu test (sản phẩm `hop-qua-kiem-thu`, đơn kiểm thử) đã được dọn khỏi DB; Neon còn 4 sản phẩm mẫu và 5 đơn cũ.
 - Kiểm thử API bằng `curl` (từ giai đoạn trước): tạo đơn hợp lệ (`201`), thiếu/sai trường (`400` + `fieldErrors`), JSON hỏng (`400`), sai `Content-Type` (`415`), honeypot (`400`), body quá lớn (`413`), vượt rate limit (`429` + `Retry-After`).
 
----
+## Bản quyền & Giấy phép
+
+Bản quyền thuộc về **Veyrinx (Bùi Văn Quân)**. Xem chi tiết điều khoản sử dụng tại file [`LICENSE`](./LICENSE).
+
+- Được phép sử dụng, triển khai và vận hành cho website VieTure theo phạm vi nêu trong `LICENSE`.
+- Không được sao chép, phân phối lại, bán, cấp phép lại hoặc dùng cho dự án khác khi chưa có sự đồng ý bằng văn bản của tác giả.
+- Tài nguyên bên thứ ba (thư viện, phông chữ, hình ảnh) tuân theo giấy phép riêng của chúng.
 
 © 2027 Veyrinx (Bùi Văn Quân). Bảo lưu mọi quyền.
