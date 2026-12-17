@@ -162,7 +162,7 @@ export async function readSessionToken(
     : decodePayload(first);
 
   const payloadBytes = decoded
-    ? encoder.encode(decoded)
+    ? encoder.encode(first)
     : encoder.encode(`admin:${first}`);
 
   const valid = await crypto.subtle.verify(
